@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-title" content="G&S Yahtzee">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>Gerrie & Sabrina Yahtzee · v1.5.7</title>
+<title>Gerrie & Sabrina Yahtzee · v1.5.8</title>
 <style>
 :root{--teal:#087f78;--navy:#173b60;--bg:#f2f5f7;--line:#dce3e8;--gold:#fff0b8;--muted:#64748b}
 *{box-sizing:border-box}
@@ -61,7 +61,7 @@ tr:nth-child(even) td{background:#f7f9fa}
 </style>
 </head>
 <body>
-<header><div class="brand">🎲 Gerrie & Sabrina Yahtzee</div><div class="sub">Klassieke Yahtzee · lokaal opgeslagen · v1.5.7</div><div id="updateNotice" style="display:none;margin-top:9px;background:#fff0b8;color:#173b60;padding:9px 11px;border-radius:10px;font-size:13px;font-weight:750"><span id="updateText">Nieuwe versie beschikbaar.</span> <button id="updateButton" onclick="applyAppUpdate()" style="margin-left:7px;border:0;border-radius:8px;padding:7px 10px;background:#173b60;color:white;font-weight:800">Bijwerken</button></div></header>
+<header><div class="brand">🎲 Gerrie & Sabrina Yahtzee</div><div class="sub">Klassieke Yahtzee · lokaal opgeslagen · v1.5.8</div><div id="updateNotice" style="display:none;margin-top:9px;background:#fff0b8;color:#173b60;padding:9px 11px;border-radius:10px;font-size:13px;font-weight:750"><span id="updateText">Nieuwe versie beschikbaar.</span> <button id="updateButton" onclick="applyAppUpdate()" style="margin-left:7px;border:0;border-radius:8px;padding:7px 10px;background:#173b60;color:white;font-weight:800">Bijwerken</button></div></header>
 <main id="app"></main>
 <nav class="bottom">
 <button class="nav on" data-tab="spel"><b>🎲</b>Spel</button>
@@ -242,9 +242,30 @@ function rankRows(){
  }
  return [...map.values()].map(a=>({...a,average:a.played?a.points/a.played:0})).sort((a,b)=>b.won-a.won||b.average-a.average||b.highest-a.highest||a.player.localeCompare(b.player,'nl'));
 }
+function savedGameRows(){
+ const games=new Map();
+ for(const h of S.history){
+  const id=String(h.gameId||'');if(!id)continue;
+  if(!games.has(id))games.set(id,{id,date:h.date||'',players:[],count:0});
+  const g=games.get(id);g.count++;if(h.player&&!g.players.includes(h.player))g.players.push(h.player);
+  if(h.date&&(!g.date||h.date>g.date))g.date=h.date;
+ }
+ return [...games.values()].sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+}
+function confirmDeleteGame(id){
+ const g=savedGameRows().find(x=>x.id===String(id));if(!g)return say('Deze partij staat niet meer in de historie.');
+ modal(`<h2>Partij uit klassement wissen?</h2><p>Weet je zeker dat je partij <b>${esc(g.id)}</b> wilt verwijderen?</p><p>${new Date(g.date).toLocaleString('nl-NL')}<br>${g.players.map(esc).join(' & ')}</p><p class="note">Alle resultaten van deze partij verdwijnen uit zowel de historie als het klassement. Andere partijen blijven behouden.</p><div class="actions"><button class="secondary" onclick="close()">Annuleren</button><button class="danger" onclick="deleteSavedGame('${esc(g.id)}')">Ja, verwijder partij</button></div>`);
+}
+function deleteSavedGame(id){
+ const before=S.history.length;
+ snap();S.history=S.history.filter(h=>String(h.gameId||'')!==String(id));
+ if(S.history.length===before){close();return say('Geen resultaten gevonden.');}
+ save();close();render();say('Partij verwijderd uit historie en klassement.');
+}
 function standUI(){
- const rows=rankRows();
- return `<h2>🏆 Klassement</h2><p class="note">Ranglijst op basis van alle automatisch opgeslagen partijen. Bij gelijke winst telt het gemiddelde als volgende rangschikking.</p>${rows.length?`<div class="table-wrap"><table><thead><tr><th>Speler</th><th>Gespeeld</th><th>Gewonnen</th><th>Verloren</th><th>Gelijk</th><th>Totaal punten</th><th>Gemiddelde</th><th>Hoogste score</th></tr></thead><tbody>${rows.map((r,i)=>`<tr><td><b>${i+1}. ${esc(r.player)}</b></td><td>${r.played}</td><td>${r.won}</td><td>${r.lost}</td><td>${r.tie}</td><td>${r.points}</td><td>${r.average.toFixed(1).replace('.',',')}</td><td>${r.highest}</td></tr>`).join('')}</tbody></table></div>`:'<div class="panel">Er zijn nog geen afgeronde partijen. Het klassement wordt automatisch opgebouwd na de eerste partij.</div>'}`;
+ const rows=rankRows(),games=savedGameRows();
+ return `<h2>🏆 Klassement</h2><p class="note">Ranglijst op basis van alle automatisch opgeslagen partijen. Bij gelijke winst telt het gemiddelde als volgende rangschikking.</p>${rows.length?`<div class="table-wrap"><table><thead><tr><th>Speler</th><th>Gespeeld</th><th>Gewonnen</th><th>Verloren</th><th>Gelijk</th><th>Totaal punten</th><th>Gemiddelde</th><th>Hoogste score</th></tr></thead><tbody>${rows.map((r,i)=>`<tr><td><b>${i+1}. ${esc(r.player)}</b></td><td>${r.played}</td><td>${r.won}</td><td>${r.lost}</td><td>${r.tie}</td><td>${r.points}</td><td>${r.average.toFixed(1).replace('.',',')}</td><td>${r.highest}</td></tr>`).join('')}</tbody></table></div>`:'<div class="panel">Er zijn nog geen afgeronde partijen. Het klassement wordt automatisch opgebouwd na de eerste partij.</div>'}
+ <div class="panel" style="margin-top:14px"><b>Testpartijen beheren</b><p class="note">Verwijder hier één afgeronde partij. De bijbehorende resultaten worden automatisch uit het klassement én de historie gehaald.</p>${games.length?games.map(g=>`<div class="row" style="gap:8px;align-items:center"><span style="flex:1;min-width:0"><b>Partij ${esc(g.id)}</b><br><small>${new Date(g.date).toLocaleString('nl-NL')} · ${g.players.map(esc).join(' & ')}</small></span><button class="danger" onclick="confirmDeleteGame('${esc(g.id)}')">Wissen</button></div>`).join(''):'<p class="note">Nog geen partijen om te verwijderen.</p>'}</div>`;
 }
 function historyUI(){
  const rows=S.history.slice().reverse();
