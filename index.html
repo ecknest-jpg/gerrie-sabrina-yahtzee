@@ -8,18 +8,18 @@
 <meta name="apple-mobile-web-app-title" content="G&S Yahtzee">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>Gerrie & Sabrina Yahtzee · v1.5.5</title>
+<title>Gerrie & Sabrina Yahtzee · v1.5.6</title>
 <style>
 :root{--teal:#087f78;--navy:#173b60;--bg:#f2f5f7;--line:#dce3e8;--gold:#fff0b8;--muted:#64748b}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:#17212b;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial;padding-bottom:calc(78px + env(safe-area-inset-bottom))}
-header{background:var(--teal);color:white;padding:calc(13px + env(safe-area-inset-top)) 16px 13px;position:sticky;top:0;z-index:3}
+header{background:var(--teal);color:white;padding:calc(13px + env(safe-area-inset-top)) 16px 13px}
 .brand{font-weight:850;font-size:19px}.sub{font-size:12px;opacity:.9;margin-top:3px}
 main{max-width:720px;margin:auto;padding:12px}
 h2{font-size:21px;color:var(--navy);margin:8px 0 12px}
 .panel,.player,.sheet{background:white;border-radius:15px;box-shadow:0 5px 20px #173b6014}
 .panel{padding:15px;margin-bottom:12px}
-.score-sticky{position:sticky;top:calc(66px + env(safe-area-inset-top));z-index:2;background:var(--bg);padding:4px 0 2px;margin:0 -1px 10px;box-shadow:0 7px 10px -11px #173b60}
+.score-sticky{position:sticky;top:0;z-index:5;background:var(--bg);padding:4px 0 2px;margin:0 -1px 10px;box-shadow:0 7px 10px -11px #173b60}
 .players{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-bottom:8px}
 .player{padding:12px}.player.active{outline:2px solid var(--teal);background:#e8f7f5}
 .pname{font-weight:800;font-size:14px}.total{font-size:27px;font-weight:900;color:var(--navy)}
@@ -61,7 +61,7 @@ tr:nth-child(even) td{background:#f7f9fa}
 </style>
 </head>
 <body>
-<header><div class="brand">🎲 Gerrie & Sabrina Yahtzee</div><div class="sub">Klassieke Yahtzee · lokaal opgeslagen · v1.5.5</div><div id="updateNotice" style="display:none;margin-top:9px;background:#fff0b8;color:#173b60;padding:9px 11px;border-radius:10px;font-size:13px;font-weight:750"><span id="updateText">Nieuwe versie beschikbaar.</span> <button id="updateButton" onclick="applyAppUpdate()" style="margin-left:7px;border:0;border-radius:8px;padding:7px 10px;background:#173b60;color:white;font-weight:800">Bijwerken</button></div></header>
+<header><div class="brand">🎲 Gerrie & Sabrina Yahtzee</div><div class="sub">Klassieke Yahtzee · lokaal opgeslagen · v1.5.6</div><div id="updateNotice" style="display:none;margin-top:9px;background:#fff0b8;color:#173b60;padding:9px 11px;border-radius:10px;font-size:13px;font-weight:750"><span id="updateText">Nieuwe versie beschikbaar.</span> <button id="updateButton" onclick="applyAppUpdate()" style="margin-left:7px;border:0;border-radius:8px;padding:7px 10px;background:#173b60;color:white;font-weight:800">Bijwerken</button></div></header>
 <main id="app"></main>
 <nav class="bottom">
 <button class="nav on" data-tab="spel"><b>🎲</b>Spel</button>
@@ -223,7 +223,7 @@ function gameUI(){
  const diceIcons=key=>(diceFaces[key]||[1]).map(n=>`<svg class="cat-die" viewBox="0 0 36 36" role="img" aria-label="${n}"><rect x="1.5" y="1.5" width="33" height="33" rx="3.5" fill="#fff" stroke="#173b60" stroke-width="2"/>${pipMap[n].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3.15" fill="#173b60"/>`).join('')}</svg>`).join('');
  const list=cats.map((c,i)=>`<button class="cat ${last&&last.i===S.active&&last.id===c[0]?'last':''}" ${!S.gameSaved&&p.scores[c[0]]===undefined?`onclick="pick('${c[0]}')"`:'disabled'}><strong>${i<6?`<span class="cat-icon" aria-hidden="true">${diceIcons(c[0])}</span>`:`<span class="cat-icon" aria-hidden="true">${diceIcons(c[0])}</span><span class="cat-label">${c[1]}</span>`}${i<6?`<small style="display:block;font-size:11px;color:#64748b;font-weight:500">Tel alle ${i+1}-en bij elkaar op</small>`:''}</strong><span class="score ${p.scores[c[0]]===undefined?'empty':''}">${p.scores[c[0]]===undefined?'＋':p.scores[c[0]]}</span></button>`).join('');
  const status=S.gameSaved?`<strong>Partij opgeslagen</strong><span><span class="badge">Automatisch</span></span>`:`<strong>${done(p)?'Speler klaar':'Beurt: '+esc(p.name)}</strong><span>Ingevuld ${Object.keys(p.scores).length}/13</span>`;
- return `<div class="score-sticky"><div class="players">${ps}</div><div class="status">${status}</div></div>
+ return `<div class="players">${ps}</div><div class="score-sticky"><div class="status">${status}</div></div>
  <div class="heading">Bovenste gedeelte</div><div class="sheet">${list.split('</button>').slice(0,6).join('</button>')+'</button>'}
  <div class="tot"><span>Totaal boven</span><span>${up(p)}</span></div><div class="tot"><span>Bonus vanaf 63</span><span>${upperBonus(p)}</span></div></div>
  <div class="heading">Onderste gedeelte</div><div class="sheet">${list.split('</button>').slice(6).join('</button>')}
