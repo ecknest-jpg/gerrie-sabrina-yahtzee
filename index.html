@@ -179,6 +179,14 @@ function migrate(raw){
   }else if(h&&h.player!==undefined){converted.push(h);}
  }
  s.history=converted;
+ // Houd precies één actief toernooi aan en herstel de koppeling van een lopende partij.
+ const activeTournament=s.tournaments.find(t=>t.id===s.activeTournamentId&&t.status==='active');
+ if(activeTournament){
+  s.tournaments.forEach(t=>{if(t.id!==activeTournament.id&&t.status==='active'){t.status='completed';t.endedAt=t.endedAt||new Date().toISOString();}});
+  if(s.started&&!s.gameSaved)s.currentTournamentId=activeTournament.id;
+ }else{
+  s.activeTournamentId=null;
+ }
  s.active=Math.max(0,Math.min(Number(s.active)||0,s.players.length-1));
  s.game=Number(s.game)||0;s.started=!!s.started;s.gameSaved=!!s.gameSaved;
  return s;
@@ -304,7 +312,7 @@ function gameUI(){
  if(!S.started)return `<div class="panel"><h2>Welkom bij Yahtzee!</h2><p>Start een nieuwe partij om te beginnen.</p><button class="primary" style="width:100%" onclick="newGame()">＋ Nieuwe partij</button></div>`;
  const p=S.players[S.active];
  const gameTournament=S.tournaments.find(t=>t.id===S.currentTournamentId);
- const tournamentBanner=gameTournament?`<div class="panel" style="padding:10px 14px;margin-bottom:10px;border:1px solid #c49b4f"><b>🏆 Toernooi: ${esc(gameTournament.name)}</b><div class="note">Deze partij telt automatisch mee voor het toernooiklassement.</div></div>`:'';
+ const tournamentBanner=gameTournament?`<div class="panel" style="padding:10px 14px;margin-bottom:10px;border:1px solid #c49b4f"><b>🏆 Toernooi: ${esc(gameTournament.name)}</b><div class="note">${gameTournament.status==='active'?'Deze partij telt automatisch mee voor het toernooiklassement.':'Deze partij blijft gekoppeld aan dit afgesloten toernooi.'}</div></div>`:'';
  const ps=S.players.map((x,i)=>`<div class="player ${i===S.active&&!S.gameSaved?'active':''}"><div class="pname">${esc(x.name)}</div><div class="total">${total(x)}</div><div class="hint">${done(x)?'Klaar':i===S.active?'Aan de beurt':'Wacht op beurt'}</div></div>`).join('');
  const diceFaces={ones:[1],twos:[2],threes:[3],fours:[4],fives:[5],sixes:[6],three:[3,3,3],four:[3,3,3,3],full:[3,3,5,5,5],small:[1,2,3,4],large:[1,2,3,4,5],yahtzee:[6,6,6,6,6],chance:[1,2,3,4,5,6]};
  const pipMap={1:[[18,18]],2:[[10,10],[26,26]],3:[[10,10],[18,18],[26,26]],4:[[10,10],[26,10],[10,26],[26,26]],5:[[10,10],[26,10],[18,18],[10,26],[26,26]],6:[[10,9],[26,9],[10,18],[26,18],[10,27],[26,27]]};
@@ -388,8 +396,13 @@ function createTournament(){
  const names=[...new Set((document.getElementById('tournamentPlayers')?.value||'').split(',').map(x=>x.trim()).filter(Boolean))];
  if(!name)return say('Vul een toernooinaam in.');
  if(names.length<2)return say('Kies minimaal twee deelnemers.');
- snap();const t={id:'T-'+Date.now(),name,participants:names,status:'active',createdAt:new Date().toISOString(),endedAt:null};
- S.tournaments.push(t);S.activeTournamentId=t.id;save();close();tab='toernooi';render();say('Toernooi gestart.');
+ snap();
+ const now=new Date().toISOString();
+ S.tournaments.forEach(old=>{if(old.status==='active'){old.status='completed';old.endedAt=now;}});
+ const t={id:'T-'+Date.now(),name,participants:names,status:'active',createdAt:now,endedAt:null};
+ S.tournaments.push(t);S.activeTournamentId=t.id;
+ if(S.started&&!S.gameSaved)S.currentTournamentId=t.id;
+ save();close();tab='toernooi';render();say('Toernooi gestart.');
 }
 function tournamentCreate(){
  const names=[...new Set([...S.players.map(p=>p.name),...S.history.map(h=>h.player).filter(Boolean)])];
@@ -412,17 +425,22 @@ function confirmFinishTournament(id){
  const t=S.tournaments.find(x=>x.id===id);if(!t)return;t.status='completed';t.endedAt=new Date().toISOString();if(S.activeTournamentId===id)S.activeTournamentId=null;save();close();render();say('Toernooi beëindigd. Einduitslag bewaard.');
 }
 function reopenTournament(id){
- const t=S.tournaments.find(x=>x.id===id);if(!t)return;if(S.activeTournamentId&&S.activeTournamentId!==id)return say('Beëindig eerst het andere actieve toernooi.');
- snap();t.status='active';t.endedAt=null;S.activeTournamentId=id;save();render();say('Toernooi opnieuw geopend.');
+ const t=S.tournaments.find(x=>x.id===id);if(!t)return;
+ const other=S.tournaments.find(x=>x.status==='active'&&x.id!==id);
+ if(other)return say('Beëindig eerst het andere actieve toernooi.');
+ snap();t.status='active';t.endedAt=null;S.activeTournamentId=id;
+ if(S.started&&!S.gameSaved)S.currentTournamentId=id;
+ save();render();say('Toernooi opnieuw geopend.');
 }
 function tournamentUI(){
  const active=S.tournaments.find(t=>t.id===S.activeTournamentId&&t.status==='active');
  const cards=S.tournaments.slice().reverse().map(t=>{
   const rows=tournamentRows(t),games=new Set(S.history.filter(h=>h.tournamentId===t.id).map(h=>h.gameId)).size;
+  const isActive=t.id===S.activeTournamentId&&t.status==='active';
   const body=rows.map((r,i)=>`<tr><td>${i+1}</td><td><b>${esc(r.player)}</b></td><td>${r.won}</td><td>${r.lost}</td><td>${r.tie}</td><td>${r.played}</td><td>${r.points}</td><td>${r.average.toFixed(1).replace('.',',')}</td><td>${r.highest}</td></tr>`).join('');
-  return `<div class="panel" style="margin:12px 0"><div class="row" style="justify-content:space-between;align-items:center"><b>${esc(t.name)}</b><span class="badge">${t.status==='active'?'Actief':'Beëindigd'}</span></div><p class="note">${t.participants.map(esc).join(' · ')}<br>${games} potjes · gestart ${new Date(t.createdAt).toLocaleDateString('nl-NL')}</p><div class="table-wrap"><table><thead><tr><th>#</th><th>Speler</th><th>Gew.</th><th>Verl.</th><th>Gelijk</th><th>Potjes</th><th>Punten</th><th>Gem.</th><th>Hoogste</th></tr></thead><tbody>${body}</tbody></table></div>${t.status==='active'?`<div class="actions"><button class="danger" onclick="finishTournament('${esc(t.id)}')">Toernooi beëindigen</button></div>`:`<div class="actions"><button class="secondary" onclick="reopenTournament('${esc(t.id)}')">Opnieuw openen</button></div>`}</div>`;
+  return `<div class="panel" style="margin:12px 0"><div class="row" style="justify-content:space-between;align-items:center"><b>${esc(t.name)}</b><span class="badge">${isActive?'Actief':'Beëindigd'}</span></div><p class="note">${t.participants.map(esc).join(' · ')}<br>${games} potjes · gestart ${new Date(t.createdAt).toLocaleDateString('nl-NL')}</p><div class="table-wrap"><table><thead><tr><th>#</th><th>Speler</th><th>Gew.</th><th>Verl.</th><th>Gelijk</th><th>Potjes</th><th>Punten</th><th>Gem.</th><th>Hoogste</th></tr></thead><tbody>${body}</tbody></table></div>${isActive?`<div class="actions"><button class="danger" onclick="finishTournament('${esc(t.id)}')">Toernooi beëindigen</button></div>`:`<div class="actions"><button class="secondary" onclick="reopenTournament('${esc(t.id)}')">Opnieuw openen</button></div>`}</div>`;
  }).join('');
- return `<h2>🏆 Toernooi</h2>${active?`<div class="panel"><b>Actief toernooi: ${esc(active.name)}</b><p class="note">Bij iedere nieuwe partij kun je kiezen of die meetelt voor dit toernooi.</p></div>`:'<p class="note">Er is geen actief toernooi.</p>'}<button class="primary" style="width:100%" onclick="tournamentCreate()">＋ Nieuw toernooi</button>${cards||'<div class="panel">Nog geen toernooien. Maak je eerste toernooi aan.</div>'}`;
+ return `<h2>🏆 Toernooi</h2>${active?`<div class="panel"><b>Actief toernooi: ${esc(active.name)}</b><p class="note">Iedere nieuwe partij wordt automatisch aan dit toernooi gekoppeld.</p></div>`:'<p class="note">Er is geen actief toernooi.</p>'}<button class="primary" style="width:100%" onclick="tournamentCreate()">＋ Nieuw toernooi</button>${cards||'<div class="panel">Nog geen toernooien. Maak je eerste toernooi aan.</div>'}`;
 }
 function historyUI(){
  const rows=S.history.slice().reverse(),games=savedGameRows();
