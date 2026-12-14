@@ -292,7 +292,7 @@ document.addEventListener('visibilitychange',async()=>{
  if(document.visibilityState==='visible'&&keepScreenOn&&!screenWakeLock)await requestScreenWakeLock();
 });
 
-function optionsFor(c){if(c[2]==='upper')return Array.from({length:6},(_,i)=>i*c[3]);if(c[2]==='fixed')return [0,c[3]];return Array.from({length:26},(_,i)=>i+5);}
+function optionsFor(c){if(c[2]==='upper')return Array.from({length:6},(_,i)=>i*c[3]);if(c[2]==='fixed')return [0,c[3]];return [0,...Array.from({length:26},(_,i)=>i+5)];}
 function openActions(){tab='acties';render();}
 function render(){
  applyTheme();
@@ -303,13 +303,15 @@ function render(){
 function gameUI(){
  if(!S.started)return `<div class="panel"><h2>Welkom bij Yahtzee!</h2><p>Start een nieuwe partij om te beginnen.</p><button class="primary" style="width:100%" onclick="newGame()">＋ Nieuwe partij</button></div>`;
  const p=S.players[S.active];
+ const gameTournament=S.tournaments.find(t=>t.id===S.currentTournamentId);
+ const tournamentBanner=gameTournament?`<div class="panel" style="padding:10px 14px;margin-bottom:10px;border:1px solid #c49b4f"><b>🏆 Toernooi: ${esc(gameTournament.name)}</b><div class="note">Deze partij telt automatisch mee voor het toernooiklassement.</div></div>`:'';
  const ps=S.players.map((x,i)=>`<div class="player ${i===S.active&&!S.gameSaved?'active':''}"><div class="pname">${esc(x.name)}</div><div class="total">${total(x)}</div><div class="hint">${done(x)?'Klaar':i===S.active?'Aan de beurt':'Wacht op beurt'}</div></div>`).join('');
  const diceFaces={ones:[1],twos:[2],threes:[3],fours:[4],fives:[5],sixes:[6],three:[3,3,3],four:[3,3,3,3],full:[3,3,5,5,5],small:[1,2,3,4],large:[1,2,3,4,5],yahtzee:[6,6,6,6,6],chance:[1,2,3,4,5,6]};
  const pipMap={1:[[18,18]],2:[[10,10],[26,26]],3:[[10,10],[18,18],[26,26]],4:[[10,10],[26,10],[10,26],[26,26]],5:[[10,10],[26,10],[18,18],[10,26],[26,26]],6:[[10,9],[26,9],[10,18],[26,18],[10,27],[26,27]]};
  const diceIcons=key=>(diceFaces[key]||[1]).map(n=>`<svg class="cat-die" viewBox="0 0 36 36" role="img" aria-label="${n}"><rect x="1.5" y="1.5" width="33" height="33" rx="3.5" fill="#fff" stroke="#173b60" stroke-width="2"/>${pipMap[n].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3.15" fill="#173b60"/>`).join('')}</svg>`).join('');
  const list=cats.map((c,i)=>`<button class="cat ${last&&last.i===S.active&&last.id===c[0]?'last':''}" ${!S.gameSaved&&p.scores[c[0]]===undefined?`onclick="pick('${c[0]}')"`:'disabled'}><strong><span class="cat-icon" aria-hidden="true">${diceIcons(c[0])}</span><span class="cat-info"><span class="cat-label">${c[1]}</span>${i<6?`<small class="cat-help">Tel alle ${i+1}-en bij elkaar op</small>`:''}</span></strong><span class="score ${p.scores[c[0]]===undefined?'empty':''}">${p.scores[c[0]]===undefined?'＋':p.scores[c[0]]}</span></button>`).join('');
  const status=S.gameSaved?`<strong>Partij opgeslagen</strong><span><span class="badge">Automatisch</span></span>`:`<strong>${done(p)?'Speler klaar':'Beurt: '+esc(p.name)}</strong><span>Ingevuld ${Object.keys(p.scores).length}/13</span>`;
- return `<div class="players">${ps}</div><div class="score-sticky"><div class="status">${status}</div></div>
+ return `${tournamentBanner}<div class="players">${ps}</div><div class="score-sticky"><div class="status">${status}</div></div>
  <div class="heading">Bovenste gedeelte</div><div class="sheet">${list.split('</button>').slice(0,6).join('</button>')+'</button>'}
  <div class="tot"><span>Totaal boven</span><span>${up(p)}</span></div><div class="tot"><span>Bonus vanaf 63</span><span>${upperBonus(p)}</span></div></div>
  <div class="heading">Onderste gedeelte</div><div class="sheet">${list.split('</button>').slice(6).join('</button>')}
@@ -574,10 +576,10 @@ function begin(names){
  beginWithTournamentChoice(names);
 }
 function beginWithTournamentChoice(names){
+ // Een actief toernooi wordt automatisch gekoppeld aan iedere nieuwe partij.
+ // Zo kan een partij niet ongemerkt buiten het toernooiklassement vallen.
  const active=S.tournaments.find(t=>t.id===S.activeTournamentId&&t.status==='active');
- if(!active){beginConfirmed(names,null);return;}
- const encoded=JSON.stringify(names).replace(/"/g,'&quot;');
- modal(`<h2>Partij toevoegen aan toernooi?</h2><p>Actief toernooi: <b>${esc(active.name)}</b></p><p>Wil je deze partij laten meetellen in het toernooiklassement? De gewone historie en het algemene klassement blijven altijd bijgewerkt.</p><div class="actions"><button class="secondary" onclick="beginConfirmed(${encoded},null)">Nee, gewone partij</button><button class="primary" onclick="beginConfirmed(${encoded},'${esc(active.id)}')">Ja, toevoegen</button></div><div class="actions"><button class="secondary" onclick="close()">Annuleren</button></div>`);
+ beginConfirmed(names,active?active.id:null);
 }
 function beginConfirmed(names,tournamentId=null){
  snap();S.players=names.map(mk);S.active=0;S.started=true;S.game++;S.gameSaved=false;S.currentTournamentId=tournamentId;last=null;save();close();tab='spel';
