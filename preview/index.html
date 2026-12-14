@@ -240,6 +240,11 @@ function allDone(){return S.players.length>0&&S.players.every(done);}
 function next(){for(let k=1;k<=S.players.length;k++){let i=(S.active+k)%S.players.length;if(!done(S.players[i]))return i;}return S.active;}
 function modal(x){dlg.innerHTML=x;ov.classList.add('show');}
 function close(){ov.classList.remove('show');}
+function closeScorePicker(){
+ const overlay=document.getElementById('ov');
+ const dialog=document.getElementById('dlg');
+ if(dialog&&dialog.querySelector('.score-picker'))overlay.classList.remove('show');
+}
 function say(x){toast.textContent=x;toast.classList.add('show');setTimeout(()=>toast.classList.remove('show'),2400);}
 async function requestScreenWakeLock(){
  if(!navigator.wakeLock||!navigator.wakeLock.request){
@@ -414,7 +419,7 @@ function actionsUI(){
 }
 function pick(id){
  const c=cats.find(x=>x[0]===id),opts=optionsFor(c);
- modal(`<h2>${c[1]}</h2><p>Kies de score voor ${esc(S.players[S.active].name)}.</p><div class="grid">${opts.map(v=>`<button class="choice" onclick="score('${id}',${v})">${v}</button>`).join('')}</div><div class="actions"><button class="secondary" onclick="close()">Annuleren</button></div>`);
+ modal(`<div class="score-picker"><h2>${c[1]}</h2><p>Kies de score voor ${esc(S.players[S.active].name)}.</p><div class="grid">${opts.map(v=>`<button type="button" class="choice" onclick="score('${id}',${v})">${v}</button>`).join('')}</div><div class="actions"><button type="button" class="secondary" onclick="closeScorePicker()">Annuleren</button></div></div>`);
 }
 function score(id,v){
  if(!S.started||S.gameSaved)return;
