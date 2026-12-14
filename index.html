@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 
 
-<title>Gerrie & Sabrina Yahtzee · v1.8.2</title>
+<title>Gerrie & Sabrina Yahtzee · v1.8.3</title>
 <style>
 :root{--teal:#087f78;--navy:#173b60;--bg:#f2f5f7;--line:#dce3e8;--gold:#fff0b8;--muted:#64748b}
 *{box-sizing:border-box}
@@ -129,10 +129,39 @@ body[data-theme="light"] .badge{background:#f8efd9;color:#8a6729}
 @keyframes diceNudge{0%{transform:rotate(-8deg) scale(.92)}45%{transform:rotate(5deg) scale(1.09)}100%{transform:rotate(0) scale(1)}}
 @media(min-width:600px){main{padding:18px}.panel{padding:18px}.players{gap:12px}}
 
+
+/* Fullscreen einduitslag */
+.overlay.result-overlay{padding:0;align-items:stretch;background:radial-gradient(circle at 50% 12%,#35445f 0,#111d31 42%,#07111f 100%);overflow-y:auto}
+.dialog.result-dialog{width:100%;max-width:none;height:100dvh;max-height:100dvh;min-height:100dvh;border:0;border-radius:0;padding:calc(24px + env(safe-area-inset-top)) 22px calc(24px + env(safe-area-inset-bottom));background:transparent;box-shadow:none;display:flex;flex-direction:column;justify-content:center;overflow-y:auto}
+.result-dialog .winner-modal{width:100%;max-width:620px;margin:auto;padding:20px 0;text-align:center}
+.result-dialog .winner-cup{font-size:clamp(76px,18vw,112px);line-height:1.05;filter:drop-shadow(0 8px 18px #d5a74455);animation:cupPop .65s cubic-bezier(.2,.8,.2,1) both}
+.result-dialog .premium-kicker{font-size:13px;letter-spacing:3px;margin:12px 0;color:#e4bd67}
+.result-dialog .winner-title{font-size:clamp(38px,10vw,58px);line-height:1.05;margin:10px 0 14px;color:#f2cf79;text-shadow:0 4px 24px #d9ad4b55}
+.result-dialog .winner-subtitle{font-size:clamp(17px,4.5vw,22px);color:#e5eaf2;margin:0 auto 22px;max-width:520px}
+.result-dialog .podium{gap:10px;margin:24px 0 28px;align-items:stretch}
+.result-dialog .podium-card{background:linear-gradient(160deg,#243650,#17263b);border:1px solid #53627a;border-radius:20px;padding:18px 8px;box-shadow:0 12px 28px #0004}
+.result-dialog .podium-card.first{border:2px solid #d5ad5d;background:linear-gradient(160deg,#3b3427,#1d2b40);transform:translateY(-7px)}
+.result-dialog .podium-rank{font-size:34px;margin-bottom:8px}
+.result-dialog .podium-name{font-size:clamp(15px,4vw,20px);color:#f4f6fa}
+.result-dialog .podium-points{font-size:clamp(30px,8vw,42px);color:#f0c66c;margin:8px 0}
+.result-dialog .podium-card small{color:#c6cfdb;font-size:13px}
+.result-dialog .actions{gap:10px;margin-top:12px}
+.result-dialog .actions button{min-height:58px;font-size:16px}
+.result-dialog .result-scorecard{width:100%;max-width:700px;margin:0 auto}
+.result-dialog .result-scorecard h2{text-align:center;color:#f1d38a;font-size:27px;margin:0 0 8px}
+.result-dialog .result-scorecard>p{text-align:center;color:#c5cfdd}
+.result-dialog .table-wrap{margin:18px 0;background:#142238;border:1px solid #40516a}
+.result-dialog .table-wrap table{min-width:0;font-size:13px}
+.result-dialog .table-wrap th{background:#293d59;color:#f2d89d}
+.result-dialog .table-wrap td{color:#f2f5f8}
+.result-dialog .table-wrap tr.final th{background:#a9843f;color:#111b2b}
+@keyframes cupPop{0%{transform:translateY(18px) scale(.7);opacity:0}70%{transform:translateY(-4px) scale(1.08);opacity:1}100%{transform:translateY(0) scale(1)}}
+@media(max-height:700px){.result-dialog .winner-modal{padding:4px 0}.result-dialog .winner-cup{font-size:64px}.result-dialog .podium{margin:12px 0 16px}.result-dialog .podium-card{padding:10px 6px}}
+
 </style>
 </head>
 <body>
-<header><div class="brand">🎲 Gerrie & Sabrina Yahtzee</div><div class="sub">Klassieke Yahtzee · lokaal opgeslagen · v1.8.2</div><button class="header-menu" type="button" aria-label="Acties openen" title="Acties" onclick="openActions()">☰</button><div id="updateNotice" style="display:none;margin-top:9px;background:#fff0b8;color:#173b60;padding:9px 11px;border-radius:10px;font-size:13px;font-weight:750"><span id="updateText">Nieuwe versie beschikbaar.</span> <button id="updateButton" onclick="applyAppUpdate()" style="margin-left:7px;border:0;border-radius:8px;padding:7px 10px;background:#173b60;color:white;font-weight:800">Bijwerken</button></div></header>
+<header><div class="brand">🎲 Gerrie & Sabrina Yahtzee</div><div class="sub">Klassieke Yahtzee · lokaal opgeslagen · v1.8.3</div><button class="header-menu" type="button" aria-label="Acties openen" title="Acties" onclick="openActions()">☰</button><div id="updateNotice" style="display:none;margin-top:9px;background:#fff0b8;color:#173b60;padding:9px 11px;border-radius:10px;font-size:13px;font-weight:750"><span id="updateText">Nieuwe versie beschikbaar.</span> <button id="updateButton" onclick="applyAppUpdate()" style="margin-left:7px;border:0;border-radius:8px;padding:7px 10px;background:#173b60;color:white;font-weight:800">Bijwerken</button></div></header>
 <main id="app"></main>
 <nav class="bottom">
 <button class="nav on" data-tab="spel"><b>🎲</b>Spel</button>
@@ -257,8 +286,9 @@ function total(p){return up(p)+upperBonus(p)+low(p)+(Number(p.yb)||0)*100;}
 function done(p){return cats.every(c=>Object.prototype.hasOwnProperty.call(p.scores,c[0]));}
 function allDone(){return S.players.length>0&&S.players.every(done);}
 function next(){for(let k=1;k<=S.players.length;k++){let i=(S.active+k)%S.players.length;if(!done(S.players[i]))return i;}return S.active;}
-function modal(x){dlg.innerHTML=x;ov.classList.add('show');}
-function close(){ov.classList.remove('show');}
+function modal(x){ov.classList.remove('result-overlay');dlg.classList.remove('result-dialog');dlg.innerHTML=x;ov.classList.add('show');}
+function modalResult(x){dlg.innerHTML=x;ov.classList.add('result-overlay','show');dlg.classList.add('result-dialog');}
+function close(){ov.classList.remove('show','result-overlay');dlg.classList.remove('result-dialog');dlg.innerHTML='';}
 function closeScorePicker(){
  // Sluit de scorekiezer altijd expliciet; niet afhankelijk van de inhoud van de popup.
  const overlay=document.getElementById('ov');
@@ -512,7 +542,7 @@ function showWinnerScreen(isTie){
  const winners=S.players.filter(p=>total(p)===max);
  const ordered=S.players.slice().sort((a,b)=>total(b)-total(a));
  const podium=ordered.map((p,i)=>'<div class="podium-card '+(i===0?'first':'')+'"><div class="podium-rank">'+(['🥇','🥈','🥉'][i]||'🎲')+'</div><div class="podium-name">'+esc(p.name)+'</div><div class="podium-points">'+total(p)+'</div><small>punten</small></div>').join('');
- modal('<div class="winner-modal"><div class="winner-cup">🏆</div><div class="premium-kicker">Partij afgerond</div><div class="winner-title">'+(isTie?'Gelijkspel!':'Gewonnen!')+'</div><p>'+(isTie?'Gefeliciteerd aan ':'De winnaar is ')+winners.map(p=>'<b>'+esc(p.name)+'</b>').join(' & ')+' met '+max+' punten.</p><div class="podium">'+podium+'</div><div class="actions"><button class="secondary" onclick="showFinalScorecard()">Scorekaart bekijken</button><button class="primary" onclick="close();newGame()">Nieuwe partij</button></div></div>');
+ modalResult('<div class="winner-modal"><div class="winner-cup">🏆</div><div class="premium-kicker">Partij afgerond · Yahtzee!</div><div class="winner-title">'+(isTie?'Gelijkspel!':'Gewonnen!')+'</div><p class="winner-subtitle">'+(isTie?'Wat een spannende strijd tussen ':'De winnaar is ')+winners.map(p=>'<b>'+esc(p.name)+'</b>').join(' & ')+' met <b>'+max+' punten</b>.</p><div class="podium">'+podium+'</div><div class="actions"><button class="secondary" onclick="showFinalScorecard()">Scorekaart bekijken</button><button class="primary" onclick="close();newGame()">Nieuwe partij</button></div></div>');
 }
 
 function showFinalScorecard(){
@@ -520,7 +550,7 @@ function showFinalScorecard(){
  const bonus='<tr><th>Bovenbonus</th>'+S.players.map(p=>'<th>'+upperBonus(p)+'</th>').join('')+'</tr>';
  const yahtzee='<tr><th>Extra Yahtzee</th>'+S.players.map(p=>'<th>'+(Number(p.yb)||0)*100+'</th>').join('')+'</tr>';
  const totals='<tr class="final"><th>Eindtotaal</th>'+S.players.map(p=>'<th>'+total(p)+'</th>').join('')+'</tr>';
- modal('<h2>📋 Eindscorekaart</h2><p>Alle scores van deze afgeronde partij op één overzicht.</p><div class="table-wrap"><table style="min-width:0;width:100%"><thead><tr><th>Categorie</th>'+S.players.map(p=>'<th>'+esc(p.name)+'</th>').join('')+'</tr></thead><tbody>'+rows+bonus+yahtzee+totals+'</tbody></table></div><div class="actions"><button class="secondary" onclick="showWinnerScreen('+ (S.players.filter(p=>total(p)===Math.max(...S.players.map(total))).length>1?'true':'false') +')">Terug naar uitslag</button><button class="primary" onclick="close()">Sluiten</button></div><button class="primary" style="width:100%;margin-top:9px" onclick="close();newGame()">Nieuwe partij</button>');
+ modalResult('<div class="result-scorecard"><h2>📋 Eindscorekaart</h2><p>Alle scores van deze afgeronde partij.</p><div class="table-wrap"><table style="min-width:0;width:100%"><thead><tr><th>Categorie</th>'+S.players.map(p=>'<th>'+esc(p.name)+'</th>').join('')+'</tr></thead><tbody>'+rows+bonus+yahtzee+totals+'</tbody></table></div><div class="actions"><button class="secondary" onclick="showWinnerScreen('+ (S.players.filter(p=>total(p)===Math.max(...S.players.map(total))).length>1?'true':'false') +')">Terug naar uitslag</button><button class="primary" onclick="close()">Sluiten</button></div><button class="primary" style="width:100%;margin-top:10px" onclick="close();newGame()">Nieuwe partij</button></div>');
 }
 
 function undo(){
