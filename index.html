@@ -8,7 +8,9 @@
 <meta name="apple-mobile-web-app-title" content="G&S Yahtzee">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>Gerrie & Sabrina Yahtzee · v1.6.1</title>
+
+
+<title>Gerrie & Sabrina Yahtzee · v1.7.0</title>
 <style>
 :root{--teal:#087f78;--navy:#173b60;--bg:#f2f5f7;--line:#dce3e8;--gold:#fff0b8;--muted:#64748b}
 *{box-sizing:border-box}
@@ -27,9 +29,9 @@ h2{font-size:21px;color:var(--navy);margin:8px 0 12px}
 .status{background:var(--navy);color:white;border-radius:13px;padding:12px;margin:12px 0;display:flex;justify-content:space-between;gap:8px}
 .heading{font-size:12px;font-weight:850;color:var(--muted);letter-spacing:.6px;margin:17px 3px 8px;text-transform:uppercase}
 .sheet{overflow:hidden}
-.cat{width:100%;display:flex;justify-content:space-between;align-items:center;text-align:left;background:white;padding:13px 14px;border:0;border-bottom:1px solid var(--line);min-height:53px}
+.cat{width:100%;display:flex;justify-content:space-between;align-items:center;text-align:left;background:white;padding:12px 14px;border:0;border-bottom:1px solid var(--line);min-height:57px}
 .cat:nth-child(even){background:#f7f9fa}.cat.last{background:var(--gold)!important;box-shadow:inset 5px 0 var(--teal)}
-.cat:disabled{opacity:1}.cat strong{font-size:16px;display:flex;align-items:center;gap:9px}.die-face{display:inline-block;min-width:44px;font-size:38px;font-weight:900;line-height:1.05;vertical-align:middle;text-shadow:-.45px 0 currentColor,.45px 0 currentColor,0 -.45px currentColor,0 .45px currentColor}.cat-icon{display:inline-flex;flex:0 0 auto;align-items:center;gap:4px;line-height:1}.cat-die{display:block;width:36px;height:36px;flex:0 0 36px}.cat-label{display:inline-block}.score{font-size:19px;font-weight:850;color:var(--navy)}.empty{color:#9aa6b2}
+.cat:disabled{opacity:1}.cat strong{font-size:16px;display:flex;align-items:center;gap:10px;min-width:0}.cat-info{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0}.cat-help{font-size:11px;color:var(--muted);font-weight:550;line-height:1.2}.die-face{display:inline-block;min-width:44px;font-size:38px;font-weight:900;line-height:1.05;vertical-align:middle;text-shadow:-.45px 0 currentColor,.45px 0 currentColor,0 -.45px currentColor,0 .45px currentColor}.cat-icon{display:inline-flex;flex:0 0 auto;align-items:center;gap:4px;line-height:1}.cat-die{display:block;width:36px;height:36px;flex:0 0 36px}.cat-label{display:inline-block}.score{font-size:19px;font-weight:850;color:var(--navy)}.empty{color:#9aa6b2}
 .tot{display:flex;justify-content:space-between;padding:11px 14px;background:#edf2f5;border-bottom:1px solid var(--line);font-weight:750}
 .final{background:var(--navy);color:white;font-size:18px}
 .tools{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:13px 0}
@@ -38,7 +40,7 @@ h2{font-size:21px;color:var(--navy);margin:8px 0 12px}
 .tool{background:white;color:var(--navy);box-shadow:0 4px 16px #173b6014;font-size:12px}.tool b{display:block;font-size:19px}
 .primary{background:var(--teal);color:white}.secondary{background:#e9eef2;color:var(--navy)}.danger{background:#fff0f0;color:#a52c2c}
 .bottom{position:fixed;bottom:0;left:0;right:0;background:white;border-top:1px solid var(--line);padding:7px 6px calc(7px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(4,1fr);z-index:4}
-.nav{background:white;color:var(--muted);font-size:10px;font-weight:750;padding:4px 2px;border:0;white-space:nowrap}.nav b{display:block;font-size:18px;line-height:1.15;margin-bottom:2px}.nav.on{color:var(--teal)}
+.nav{background:white;color:var(--muted);font-size:11px;font-weight:800;padding:5px 2px;border:0;white-space:nowrap;min-height:48px}.nav b{display:block;font-size:19px;line-height:1.15;margin-bottom:3px}.nav.on{color:var(--teal)}
 .overlay{position:fixed;inset:0;background:#071827bb;display:none;align-items:flex-end;justify-content:center;padding:10px;z-index:10}
 .overlay.show{display:flex}.dialog{width:min(100%,520px);max-height:88dvh;overflow:auto;background:white;border-radius:22px;padding:19px}
 .dialog h2{margin:0 0 7px;font-size:22px}.dialog p{font-size:14px;color:var(--muted);line-height:1.45}
@@ -49,19 +51,88 @@ h2{font-size:21px;color:var(--navy);margin:8px 0 12px}
 .field{margin:10px 0}.field label{display:block;font-weight:750;font-size:13px;margin-bottom:5px}
 .field input,.field select{width:100%;border:1px solid var(--line);border-radius:10px;padding:12px;font:inherit;font-size:16px}
 .row{display:flex;justify-content:space-between;gap:8px;padding:12px 0;border-bottom:1px solid var(--line)}
+.swipe-list{display:grid;gap:8px;margin:12px 0}
+.swipe-shell{position:relative;overflow:hidden;border-radius:13px;background:#a52c2c;touch-action:pan-y}
+.swipe-content{position:relative;z-index:1;display:flex;align-items:center;gap:10px;min-height:70px;padding:12px 14px;background:white;color:#17212b;border:1px solid var(--line);border-radius:13px;transition:transform .18s ease;will-change:transform}
+body[data-theme="dark"] .swipe-content{background:#142238;color:#f3f5f8;border-color:#29384d}
+.swipe-delete{position:absolute;inset:0 0 0 auto;width:92px;border:0;background:#a52c2c;color:white;font-weight:850;font-size:13px}
+.swipe-content .swipe-meta{flex:1;min-width:0}
+.swipe-hint{font-size:11px;color:var(--muted);white-space:nowrap}
+.swipe-content.open{transform:translateX(-92px)}
+
 .table-wrap{overflow-x:auto;background:white;border-radius:13px;box-shadow:0 5px 20px #173b6014}
-table{border-collapse:collapse;width:100%;min-width:680px;font-size:13px}
-th,td{padding:10px 9px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
+.table-wrap{-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}table{border-collapse:collapse;width:100%;min-width:620px;font-size:12px}
+th,td{padding:9px 8px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
 th{background:var(--navy);color:white;position:sticky;top:0}
 tr:nth-child(even) td{background:#f7f9fa}
 .toast{position:fixed;bottom:calc(88px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:var(--navy);color:white;padding:12px 18px;border-radius:12px;opacity:0;z-index:20;font-weight:800;pointer-events:none;text-align:center;max-width:90%}
 .toast.show{opacity:1}
 .badge{display:inline-block;padding:4px 8px;border-radius:99px;background:#e8f7f5;color:var(--teal);font-size:11px;font-weight:800}
 @media(min-width:600px){.overlay{align-items:center}}
+
+/* Premium Edition 1.7 */
+body[data-theme="dark"]{--teal:#d3ad61;--navy:#e8d5a5;--bg:#0b1423;--line:#29384d;--gold:#463a22;--muted:#a9b5c5;background:var(--bg);color:#f3f5f8;color-scheme:dark}
+body[data-theme="dark"] header{background:linear-gradient(115deg,#101d31,#1b2b43);border-bottom:1px solid #b8944d}
+body[data-theme="dark"] .brand{color:#f2dfb5;letter-spacing:.15px}
+body[data-theme="dark"] .sub{color:#c3cbd6}
+body[data-theme="dark"] h2{color:#ead7a8}
+body[data-theme="dark"] .panel,body[data-theme="dark"] .player,body[data-theme="dark"] .sheet,body[data-theme="dark"] .table-wrap{background:#142238;box-shadow:0 10px 28px #0005;border:1px solid #263750}
+body[data-theme="dark"] .player.active{background:#243047;outline:2px solid #d3ad61}
+body[data-theme="dark"] .total,body[data-theme="dark"] .score{color:#f1d99f}
+body[data-theme="dark"] .score-sticky{background:#0b1423}
+body[data-theme="dark"] .status{background:linear-gradient(110deg,#243650,#18283d);border:1px solid #9a7a3d;color:#f5e8c9}
+body[data-theme="dark"] .cat{background:#142238;color:#f0f3f7;border-bottom-color:#29384d}
+body[data-theme="dark"] .cat:nth-child(even){background:#192941}
+body[data-theme="dark"] .cat.last{background:#403722!important;box-shadow:inset 4px 0 #d3ad61}
+body[data-theme="dark"] .cat-die rect{fill:#f4f0e7;stroke:#9b7a3e}
+body[data-theme="dark"] .cat-die circle{fill:#26364b}
+body[data-theme="dark"] .tot{background:#1b2b41;border-color:#29384d;color:#e5eaf0}
+body[data-theme="dark"] .tot.final{background:linear-gradient(100deg,#8c6b31,#c29b4d);color:#101827}
+body[data-theme="dark"] .tool{background:#1b2b41;color:#ead7a8;border:1px solid #34455d;box-shadow:none}
+body[data-theme="dark"] .primary{background:linear-gradient(110deg,#a17b36,#d7b76f);color:#111b2b}
+body[data-theme="dark"] .secondary{background:#26364b;color:#e8d8b5;border:1px solid #3a4b63}
+body[data-theme="dark"] .danger{background:#492b32;color:#ffd9dc;border:1px solid #75434b}
+body[data-theme="dark"] .bottom{background:#101d30;border-color:#34445a}
+body[data-theme="dark"] .nav{background:transparent;color:#9eacbd}
+body[data-theme="dark"] .nav.on{color:#e2bf72}
+body[data-theme="dark"] .dialog{background:#142238;color:#f3f5f8;border:1px solid #394a61}
+body[data-theme="dark"] .dialog p{color:#b7c2d0}
+body[data-theme="dark"] .choice{background:#1b2b41;color:#f1dfb8;border-color:#394b63}
+body[data-theme="dark"] .choice:active{background:#403722;border-color:#d3ad61}
+body[data-theme="dark"] .field input,body[data-theme="dark"] .field select{background:#0f1b2d;color:#f3f5f8;border-color:#3a4b63}
+body[data-theme="dark"] th{background:#263850;color:#f0d9a5}
+body[data-theme="dark"] td{color:#e8edf3;border-color:#29384d}
+body[data-theme="dark"] tr:nth-child(even) td{background:#192941}
+body[data-theme="dark"] .badge{background:#403722;color:#e9c777}
+body[data-theme="dark"] .toast{background:#d3ad61;color:#111b2b}
+body[data-theme="dark"] .heading{color:#c3ad7d}
+body[data-theme="dark"] .empty{color:#8190a3}
+body[data-theme="light"]{color-scheme:light}
+body[data-theme="light"] header{background:linear-gradient(110deg,#17304c,#274b70)}
+body[data-theme="light"] .brand{color:#f5e7c9}
+body[data-theme="light"] .primary{background:linear-gradient(110deg,#173b60,#28627a)}
+body[data-theme="light"] .player.active{background:#f8f1df;outline-color:#b58a3d}
+body[data-theme="light"] .cat.last{background:#fff3d4!important;box-shadow:inset 4px 0 #b58a3d}
+body[data-theme="light"] .nav.on{color:#9a742e}
+body[data-theme="light"] .badge{background:#f8efd9;color:#8a6729}
+.panel,.player,.sheet,.tool,.primary,.secondary,.danger,.cat,.bottom,.dialog{transition:background-color .18s ease,border-color .18s ease,color .18s ease}
+.premium-kicker{font-size:10px;font-weight:900;letter-spacing:1.5px;text-transform:uppercase;color:#b9934c;margin-bottom:5px}
+.podium{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-items:end;margin:12px 0}
+.podium-card{border:1px solid var(--line);border-radius:14px;padding:12px 6px;text-align:center;background:#ffffff08}
+.podium-card.first{min-height:120px;border-color:#c49b4f}
+.podium-rank{font-size:22px}.podium-name{font-weight:850;font-size:13px;overflow-wrap:anywhere}.podium-points{font-size:20px;font-weight:900;color:#c49b4f;margin-top:4px}
+.stat-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:12px 0}
+.stat-tile{padding:13px;border:1px solid var(--line);border-radius:13px;background:#ffffff06}
+.stat-value{font-size:22px;font-weight:900;color:#c49b4f}.stat-label{font-size:11px;color:var(--muted);font-weight:750}
+.winner-modal{text-align:center;padding-top:5px}.winner-cup{font-size:54px;line-height:1.2}.winner-title{font-size:25px;font-weight:950;color:#c49b4f;margin:6px 0}
+.dice-animate .cat.last .cat-die{animation:diceNudge .55s cubic-bezier(.2,.8,.2,1) both}
+@keyframes diceNudge{0%{transform:rotate(-8deg) scale(.92)}45%{transform:rotate(5deg) scale(1.09)}100%{transform:rotate(0) scale(1)}}
+@media(min-width:600px){main{padding:18px}.panel{padding:18px}.players{gap:12px}}
+
 </style>
 </head>
 <body>
-<header><div class="brand">🎲 Gerrie & Sabrina Yahtzee</div><div class="sub">Klassieke Yahtzee · lokaal opgeslagen · v1.6.1</div><button class="header-menu" type="button" aria-label="Acties openen" title="Acties" onclick="openActions()">☰</button><div id="updateNotice" style="display:none;margin-top:9px;background:#fff0b8;color:#173b60;padding:9px 11px;border-radius:10px;font-size:13px;font-weight:750"><span id="updateText">Nieuwe versie beschikbaar.</span> <button id="updateButton" onclick="applyAppUpdate()" style="margin-left:7px;border:0;border-radius:8px;padding:7px 10px;background:#173b60;color:white;font-weight:800">Bijwerken</button></div></header>
+<header><div class="brand">🎲 Gerrie & Sabrina Yahtzee</div><div class="sub">Klassieke Yahtzee · lokaal opgeslagen · v1.7.0</div><button class="header-menu" type="button" aria-label="Acties openen" title="Acties" onclick="openActions()">☰</button><div id="updateNotice" style="display:none;margin-top:9px;background:#fff0b8;color:#173b60;padding:9px 11px;border-radius:10px;font-size:13px;font-weight:750"><span id="updateText">Nieuwe versie beschikbaar.</span> <button id="updateButton" onclick="applyAppUpdate()" style="margin-left:7px;border:0;border-radius:8px;padding:7px 10px;background:#173b60;color:white;font-weight:800">Bijwerken</button></div></header>
 <main id="app"></main>
 <nav class="bottom">
 <button class="nav on" data-tab="spel"><b>🎲</b>Spel</button>
@@ -115,6 +186,10 @@ function migrate(raw){
 function read(){try{return migrate(JSON.parse(localStorage.getItem(KEY)))}catch(e){return defaultState()}}
 let S=read(),tab='spel',undoStack=[],last=null,advanceTimer=null;
 let keepScreenOn=localStorage.getItem('gs-yatzee-keep-screen-on')==='1',screenWakeLock=null;
+let themeMode=localStorage.getItem('gs-yatzee-theme')||'dark';
+let diceAnimation=localStorage.getItem('gs-yatzee-dice-animation')==='1';
+function applyTheme(){document.body.dataset.theme=themeMode;document.body.classList.toggle('dice-animate',diceAnimation);}
+applyTheme();
 const app=document.getElementById('app'),ov=document.getElementById('ov'),dlg=document.getElementById('dlg'),toast=document.getElementById('toast');
 function save(){
  const data=JSON.stringify(S);
@@ -176,6 +251,11 @@ function allDone(){return S.players.length>0&&S.players.every(done);}
 function next(){for(let k=1;k<=S.players.length;k++){let i=(S.active+k)%S.players.length;if(!done(S.players[i]))return i;}return S.active;}
 function modal(x){dlg.innerHTML=x;ov.classList.add('show');}
 function close(){ov.classList.remove('show');}
+function closeScorePicker(){
+ const overlay=document.getElementById('ov');
+ const dialog=document.getElementById('dlg');
+ if(dialog&&dialog.querySelector('.score-picker'))overlay.classList.remove('show');
+}
 function say(x){toast.textContent=x;toast.classList.add('show');setTimeout(()=>toast.classList.remove('show'),2400);}
 async function requestScreenWakeLock(){
  if(!navigator.wakeLock||!navigator.wakeLock.request){
@@ -214,6 +294,7 @@ document.addEventListener('visibilitychange',async()=>{
 function optionsFor(c){if(c[2]==='upper')return Array.from({length:6},(_,i)=>i*c[3]);if(c[2]==='fixed')return [0,c[3]];return Array.from({length:26},(_,i)=>i+5);}
 function openActions(){tab='acties';render();}
 function render(){
+ applyTheme();
  document.querySelectorAll('.nav').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
  app.innerHTML=tab==='spel'?gameUI():tab==='klassement'?standUI():tab==='historie'?historyUI():tab==='toernooi'?tournamentUI():actionsUI();
  showUpdateNotice();
@@ -225,7 +306,7 @@ function gameUI(){
  const diceFaces={ones:[1],twos:[2],threes:[3],fours:[4],fives:[5],sixes:[6],three:[3,3,3],four:[3,3,3,3],full:[3,3,5,5,5],small:[1,2,3,4],large:[1,2,3,4,5],yahtzee:[6,6,6,6,6],chance:[1,2,3,4,5,6]};
  const pipMap={1:[[18,18]],2:[[10,10],[26,26]],3:[[10,10],[18,18],[26,26]],4:[[10,10],[26,10],[10,26],[26,26]],5:[[10,10],[26,10],[18,18],[10,26],[26,26]],6:[[10,9],[26,9],[10,18],[26,18],[10,27],[26,27]]};
  const diceIcons=key=>(diceFaces[key]||[1]).map(n=>`<svg class="cat-die" viewBox="0 0 36 36" role="img" aria-label="${n}"><rect x="1.5" y="1.5" width="33" height="33" rx="3.5" fill="#fff" stroke="#173b60" stroke-width="2"/>${pipMap[n].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3.15" fill="#173b60"/>`).join('')}</svg>`).join('');
- const list=cats.map((c,i)=>`<button class="cat ${last&&last.i===S.active&&last.id===c[0]?'last':''}" ${!S.gameSaved&&p.scores[c[0]]===undefined?`onclick="pick('${c[0]}')"`:'disabled'}><strong>${i<6?`<span class="cat-icon" aria-hidden="true">${diceIcons(c[0])}</span>`:`<span class="cat-icon" aria-hidden="true">${diceIcons(c[0])}</span><span class="cat-label">${c[1]}</span>`}${i<6?`<small style="display:block;font-size:11px;color:#64748b;font-weight:500">Tel alle ${i+1}-en bij elkaar op</small>`:''}</strong><span class="score ${p.scores[c[0]]===undefined?'empty':''}">${p.scores[c[0]]===undefined?'＋':p.scores[c[0]]}</span></button>`).join('');
+ const list=cats.map((c,i)=>`<button class="cat ${last&&last.i===S.active&&last.id===c[0]?'last':''}" ${!S.gameSaved&&p.scores[c[0]]===undefined?`onclick="pick('${c[0]}')"`:'disabled'}><strong><span class="cat-icon" aria-hidden="true">${diceIcons(c[0])}</span><span class="cat-info"><span class="cat-label">${c[1]}</span>${i<6?`<small class="cat-help">Tel alle ${i+1}-en bij elkaar op</small>`:''}</span></strong><span class="score ${p.scores[c[0]]===undefined?'empty':''}">${p.scores[c[0]]===undefined?'＋':p.scores[c[0]]}</span></button>`).join('');
  const status=S.gameSaved?`<strong>Partij opgeslagen</strong><span><span class="badge">Automatisch</span></span>`:`<strong>${done(p)?'Speler klaar':'Beurt: '+esc(p.name)}</strong><span>Ingevuld ${Object.keys(p.scores).length}/13</span>`;
  return `<div class="players">${ps}</div><div class="score-sticky"><div class="status">${status}</div></div>
  <div class="heading">Bovenste gedeelte</div><div class="sheet">${list.split('</button>').slice(0,6).join('</button>')+'</button>'}
@@ -256,9 +337,24 @@ function savedGameRows(){
  }
  return [...games.values()].sort((a,b)=>String(b.date).localeCompare(String(a.date)));
 }
+function closeDeleteConfirm(){document.getElementById('ov').classList.remove('show');}
 function confirmDeleteGame(id){
  const g=savedGameRows().find(x=>x.id===String(id));if(!g)return say('Deze partij staat niet meer in de historie.');
- modal(`<h2>Partij uit klassement wissen?</h2><p>Weet je zeker dat je partij <b>${esc(g.id)}</b> wilt verwijderen?</p><p>${new Date(g.date).toLocaleString('nl-NL')}<br>${g.players.map(esc).join(' & ')}</p><p class="note">Alle resultaten van deze partij verdwijnen uit zowel de historie als het klassement. Andere partijen blijven behouden.</p><div class="actions"><button class="secondary" onclick="close()">Annuleren</button><button class="danger" onclick="deleteSavedGame('${esc(g.id)}')">Ja, verwijder partij</button></div>`);
+ modal(`<h2>Partij verwijderen?</h2><p>Wil je partij <b>${esc(g.id)}</b> verwijderen?</p><p>${new Date(g.date).toLocaleString('nl-NL')}<br>${g.players.map(esc).join(' & ')}</p><p class="note">De resultaten verdwijnen uit de historie en het klassement. Andere partijen blijven behouden.</p><div class="actions"><button type="button" class="secondary" onclick="closeDeleteConfirm()">Annuleren</button><button type="button" class="danger" onclick="deleteSavedGame('${esc(g.id)}')">Verwijderen</button></div>`);
+}
+function swipeStart(event,el){el.dataset.startX=String(event.touches?event.touches[0].clientX:event.clientX);el.dataset.deltaX='0';}
+function swipeMove(event,el){
+ if(el.dataset.startX===undefined)return;
+ const x=event.touches?event.touches[0].clientX:event.clientX;
+ const dx=Math.min(0,Math.max(-110,x-Number(el.dataset.startX)));
+ el.dataset.deltaX=String(dx);
+ const front=el.querySelector('.swipe-content');
+ if(front)front.style.transform=`translateX(${Math.max(-92,dx)}px)`;
+}
+function swipeEnd(event,el){
+ const dx=Number(el.dataset.deltaX||0),front=el.querySelector('.swipe-content');
+ if(front){front.style.transform='';front.classList.toggle('open',dx<-45);}
+ delete el.dataset.startX;delete el.dataset.deltaX;
 }
 function deleteSavedGame(id){
  const before=S.history.length;
@@ -266,10 +362,20 @@ function deleteSavedGame(id){
  if(S.history.length===before){close();return say('Geen resultaten gevonden.');}
  save();close();render();say('Partij verwijderd uit historie en klassement.');
 }
+function statsPanel(rows){
+ if(!rows.length)return '';
+ const best=rows.slice().sort((a,b)=>b.highest-a.highest)[0];
+ const mostWins=rows.slice().sort((a,b)=>b.won-a.won||b.points-a.points)[0];
+ const mostPlayed=rows.slice().sort((a,b)=>b.played-a.played)[0];
+ const recent=S.history.slice().sort((a,b)=>String(b.date).localeCompare(String(a.date))).slice(0,10);
+ const recentAvg=recent.length?recent.reduce((n,x)=>n+(Number(x.total)||0),0)/recent.length:0;
+ return '<div class="panel"><div class="premium-kicker">Persoonlijke records</div><div class="stat-grid"><div class="stat-tile"><div class="stat-value">'+best.highest+'</div><div class="stat-label">Hoogste score · '+esc(best.player)+'</div></div><div class="stat-tile"><div class="stat-value">'+mostWins.won+'</div><div class="stat-label">Meeste overwinningen · '+esc(mostWins.player)+'</div></div><div class="stat-tile"><div class="stat-value">'+mostPlayed.played+'</div><div class="stat-label">Meeste partijen · '+esc(mostPlayed.player)+'</div></div><div class="stat-tile"><div class="stat-value">'+recentAvg.toFixed(1).replace('.',',')+'</div><div class="stat-label">Gemiddelde laatste 10 spelersresultaten</div></div></div></div>';
+}
 function standUI(){
  const rows=rankRows(),games=savedGameRows();
- return `<h2>🏆 Klassement</h2><p class="note">Ranglijst op basis van alle automatisch opgeslagen partijen. Bij gelijke winst telt het gemiddelde als volgende rangschikking.</p>${rows.length?`<div class="table-wrap"><table><thead><tr><th>Speler</th><th>Gespeeld</th><th>Gewonnen</th><th>Verloren</th><th>Gelijk</th><th>Totaal punten</th><th>Gemiddelde</th><th>Hoogste score</th></tr></thead><tbody>${rows.map((r,i)=>`<tr><td><b>${i+1}. ${esc(r.player)}</b></td><td>${r.played}</td><td>${r.won}</td><td>${r.lost}</td><td>${r.tie}</td><td>${r.points}</td><td>${r.average.toFixed(1).replace('.',',')}</td><td>${r.highest}</td></tr>`).join('')}</tbody></table></div>`:'<div class="panel">Er zijn nog geen afgeronde partijen. Het klassement wordt automatisch opgebouwd na de eerste partij.</div>'}
- <div class="panel" style="margin-top:14px"><b>Testpartijen beheren</b><p class="note">Verwijder hier één afgeronde partij. De bijbehorende resultaten worden automatisch uit het klassement én de historie gehaald.</p>${games.length?games.map(g=>`<div class="row" style="gap:8px;align-items:center"><span style="flex:1;min-width:0"><b>Partij ${esc(g.id)}</b><br><small>${new Date(g.date).toLocaleString('nl-NL')} · ${g.players.map(esc).join(' & ')}</small></span><button class="danger" onclick="confirmDeleteGame('${esc(g.id)}')">Wissen</button></div>`).join(''):'<p class="note">Nog geen partijen om te verwijderen.</p>'}</div>`;
+ const podium=rows.slice(0,3).map((r,i)=>'<div class="podium-card '+(i===0?'first':'')+'"><div class="podium-rank">'+(['🥇','🥈','🥉'][i])+'</div><div class="podium-name">'+esc(r.player)+'</div><div class="podium-points">'+r.points+'</div><small>'+r.won+' gewonnen</small></div>').join('');
+ return `<h2>🏆 Klassement</h2><p class="note">Premium ranglijst met podium, persoonlijke records en volledige resultaten.</p>${rows.length?'<div class="podium">'+podium+'</div>':''}${statsPanel(rows)}${rows.length?`<div class="table-wrap"><table><thead><tr><th>Speler</th><th>Gespeeld</th><th>Gewonnen</th><th>Verloren</th><th>Gelijk</th><th>Totaal punten</th><th>Gemiddelde</th><th>Hoogste score</th></tr></thead><tbody>${rows.map((r,i)=>`<tr><td><b>${i+1}. ${esc(r.player)}</b></td><td>${r.played}</td><td>${r.won}</td><td>${r.lost}</td><td>${r.tie}</td><td>${r.points}</td><td>${r.average.toFixed(1).replace('.',',')}</td><td>${r.highest}</td></tr>`).join('')}</tbody></table></div>`:'<div class="panel">Er zijn nog geen afgeronde partijen. Het klassement wordt automatisch opgebouwd na de eerste partij.</div>'}
+`;
 }
 function createTournament(){
  const name=(document.getElementById('tournamentName')?.value||'').trim();
@@ -313,9 +419,15 @@ function tournamentUI(){
  return `<h2>🏆 Toernooi</h2>${active?`<div class="panel"><b>Actief toernooi: ${esc(active.name)}</b><p class="note">Bij iedere nieuwe partij kun je kiezen of die meetelt voor dit toernooi.</p></div>`:'<p class="note">Er is geen actief toernooi.</p>'}<button class="primary" style="width:100%" onclick="tournamentCreate()">＋ Nieuw toernooi</button>${cards||'<div class="panel">Nog geen toernooien. Maak je eerste toernooi aan.</div>'}`;
 }
 function historyUI(){
- const rows=S.history.slice().reverse();
- return `<h2>📚 Historie</h2><p class="note">Iedere speler krijgt een eigen regel per partij. Oudere partijen uit de eerste appversie blijven behouden; bonusgegevens die toen niet werden opgeslagen staan als —.</p>${rows.length?`<div class="table-wrap"><table><thead><tr><th>Partij-ID</th><th>Datum/tijd</th><th>Speler</th><th>Eindtotaal</th><th>Uitkomst</th><th>Bovenbonus</th><th>Yahtzee-bonus</th></tr></thead><tbody>${rows.map(h=>`<tr><td>${esc(h.gameId)}</td><td>${new Date(h.date).toLocaleString('nl-NL')}</td><td><b>${esc(h.player)}</b></td><td>${Number(h.total)||0}</td><td>${esc(h.outcome||'—')}</td><td>${h.upperBonus===null||h.upperBonus===undefined?'—':h.upperBonus}</td><td>${h.yahtzeeBonus===null||h.yahtzeeBonus===undefined?'—':h.yahtzeeBonus}</td></tr>`).join('')}</tbody></table></div>`:'<div class="panel">Nog geen opgeslagen partijen.</div>'}`;
+ const rows=S.history.slice().reverse(),games=savedGameRows();
+ const gameCards=games.length?`<div class="swipe-list">${games.map(g=>`<div class="swipe-shell" ontouchstart="swipeStart(event,this)" ontouchmove="swipeMove(event,this)" ontouchend="swipeEnd(event,this)" onpointerdown="swipeStart(event,this)" onpointermove="swipeMove(event,this)" onpointerup="swipeEnd(event,this)"><button class="swipe-delete" type="button" onclick="confirmDeleteGame('${esc(g.id)}')">Wissen</button><div class="swipe-content"><div class="swipe-meta"><b>Partij ${esc(g.id)}</b><br><small>${new Date(g.date).toLocaleString('nl-NL')} · ${g.players.map(esc).join(' & ')}</small></div><span class="swipe-hint">← Veeg om te wissen</span></div></div>`).join('')}</div>`:'<div class="panel">Nog geen opgeslagen partijen.</div>';
+ return `<h2>📚 Historie</h2><p class="note">Veeg een opgeslagen partij naar links om deze te verwijderen. De resultaten verdwijnen dan ook uit het klassement.</p>${gameCards}<h3 style="margin:18px 0 8px;color:var(--navy)">Resultaten per speler</h3>${rows.length?`<div class="table-wrap"><table><thead><tr><th>Partij-ID</th><th>Datum/tijd</th><th>Speler</th><th>Eindtotaal</th><th>Uitkomst</th><th>Bovenbonus</th><th>Yahtzee-bonus</th></tr></thead><tbody>${rows.map(h=>`<tr><td>${esc(h.gameId)}</td><td>${new Date(h.date).toLocaleString('nl-NL')}</td><td><b>${esc(h.player)}</b></td><td>${Number(h.total)||0}</td><td>${esc(h.outcome||'—')}</td><td>${h.upperBonus===null||h.upperBonus===undefined?'—':h.upperBonus}</td><td>${h.yahtzeeBonus===null||h.yahtzeeBonus===undefined?'—':h.yahtzeeBonus}</td></tr>`).join('')}</tbody></table></div>`:'<div class="panel">Nog geen resultaten.</div>'}`;
 }
+function openSettings(){
+ modal('<h2>⚙️ Instellingen</h2><div class="field"><label>Uiterlijk</label><select id="themeChoice" onchange="setTheme(this.value)"><option value="dark" '+(themeMode==='dark'?'selected':'')+'>Premium donker</option><option value="light" '+(themeMode==='light'?'selected':'')+'>Licht</option></select></div><div class="field"><label><input type="checkbox" '+(diceAnimation?'checked':'')+' onchange="setDiceAnimation(this.checked)" style="width:auto;margin-right:8px">Subtiele dobbelsteenanimatie bij score-invoer</label><p class="note">Je blijft gewoon met je eigen dobbelstenen gooien. De animatie is alleen een klein visueel accent bij het vastleggen van een score en staat standaard uit.</p></div><div class="actions"><button class="primary" onclick="close()">Gereed</button></div>');
+}
+function setTheme(value){themeMode=value==='light'?'light':'dark';localStorage.setItem('gs-yatzee-theme',themeMode);applyTheme();}
+function setDiceAnimation(value){diceAnimation=!!value;localStorage.setItem('gs-yatzee-dice-animation',diceAnimation?'1':'0');applyTheme();}
 function actionsUI(){
  return `<h2>Spelbeheer</h2>
  <button class="primary" style="width:100%;margin:6px 0" onclick="newGame()">＋ Nieuwe partij</button>
@@ -326,6 +438,7 @@ function actionsUI(){
  <button class="primary" style="width:100%;margin:5px 0" onclick="backupJSON()">⬇ Reservekopie maken (JSON)</button>
  <button class="secondary" style="width:100%;margin:5px 0" onclick="exportCSV()">⬇ Exporteer historie en klassement (Excel/CSV)</button>
  <button class="secondary" style="width:100%;margin:5px 0" onclick="chooseRestore()">⬆ JSON-reservekopie terugzetten</button></div>
+ <button class="secondary" style="width:100%;margin:6px 0" onclick="openSettings()">⚙️ Instellingen en uiterlijk</button>
  <button class="secondary" style="width:100%;margin:6px 0" onclick="rename()">Spelersnamen aanpassen</button>
  <button class="secondary" style="width:100%;margin:6px 0" onclick="undo()">Laatste actie herstellen</button>
  <button class="danger" style="width:100%;margin:6px 0" onclick="clearHist()">Historie en klassement wissen</button>
@@ -333,7 +446,7 @@ function actionsUI(){
 }
 function pick(id){
  const c=cats.find(x=>x[0]===id),opts=optionsFor(c);
- modal(`<h2>${c[1]}</h2><p>Kies de score voor ${esc(S.players[S.active].name)}.</p><div class="grid">${opts.map(v=>`<button class="choice" onclick="score('${id}',${v})">${v}</button>`).join('')}</div><div class="actions"><button class="secondary" onclick="close()">Annuleren</button></div>`);
+ modal(`<div class="score-picker"><h2>${c[1]}</h2><p>Kies de score voor ${esc(S.players[S.active].name)}.</p><div class="grid">${opts.map(v=>`<button type="button" class="choice" onclick="score('${id}',${v})">${v}</button>`).join('')}</div><div class="actions"><button type="button" class="secondary" onclick="closeScorePicker()">Annuleren</button></div></div>`);
 }
 function score(id,v){
  if(!S.started||S.gameSaved)return;
@@ -351,7 +464,14 @@ function finishGame(){
   const outcome=totals[i]===max?(topCount>1?'Gelijk':'Gewonnen'):'Verloren';
   S.history.push({gameId,date,player:p.name,total:totals[i],outcome,upperBonus:upperBonus(p),yahtzeeBonus:(Number(p.yb)||0)*100,tournamentId:S.currentTournamentId||null});
  });
- S.gameSaved=true;save();tab='spel';render();say(topCount>1?'Partij automatisch opgeslagen: gelijkspel':'Partij automatisch opgeslagen');
+ S.gameSaved=true;save();tab='spel';render();showWinnerScreen(topCount>1);
+}
+function showWinnerScreen(isTie){
+ const max=Math.max(...S.players.map(total));
+ const winners=S.players.filter(p=>total(p)===max);
+ const ordered=S.players.slice().sort((a,b)=>total(b)-total(a));
+ const podium=ordered.map((p,i)=>'<div class="podium-card '+(i===0?'first':'')+'"><div class="podium-rank">'+(['🥇','🥈','🥉'][i]||'🎲')+'</div><div class="podium-name">'+esc(p.name)+'</div><div class="podium-points">'+total(p)+'</div><small>punten</small></div>').join('');
+ modal('<div class="winner-modal"><div class="winner-cup">🏆</div><div class="premium-kicker">Partij afgerond</div><div class="winner-title">'+(isTie?'Gelijkspel!':'Gewonnen!')+'</div><p>'+(isTie?'Gefeliciteerd aan ':'De winnaar is ')+winners.map(p=>'<b>'+esc(p.name)+'</b>').join(' & ')+' met '+max+' punten.</p><div class="podium">'+podium+'</div><div class="actions"><button class="secondary" onclick="close()">Scorekaart bekijken</button><button class="primary" onclick="close();newGame()">Nieuwe partij</button></div></div>');
 }
 function undo(){
  clearTimeout(advanceTimer);
