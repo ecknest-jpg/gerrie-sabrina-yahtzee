@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 
 
-<title>Gerrie & Sabrina Yahtzee · v1.7.0</title>
+<title>Gerrie & Sabrina Yahtzee · v1.8.0</title>
 <style>
 :root{--teal:#087f78;--navy:#173b60;--bg:#f2f5f7;--line:#dce3e8;--gold:#fff0b8;--muted:#64748b}
 *{box-sizing:border-box}
@@ -132,7 +132,7 @@ body[data-theme="light"] .badge{background:#f8efd9;color:#8a6729}
 </style>
 </head>
 <body>
-<header><div class="brand">🎲 Gerrie & Sabrina Yahtzee</div><div class="sub">Klassieke Yahtzee · lokaal opgeslagen · v1.7.0</div><button class="header-menu" type="button" aria-label="Acties openen" title="Acties" onclick="openActions()">☰</button><div id="updateNotice" style="display:none;margin-top:9px;background:#fff0b8;color:#173b60;padding:9px 11px;border-radius:10px;font-size:13px;font-weight:750"><span id="updateText">Nieuwe versie beschikbaar.</span> <button id="updateButton" onclick="applyAppUpdate()" style="margin-left:7px;border:0;border-radius:8px;padding:7px 10px;background:#173b60;color:white;font-weight:800">Bijwerken</button></div></header>
+<header><div class="brand">🎲 Gerrie & Sabrina Yahtzee</div><div class="sub">Klassieke Yahtzee · lokaal opgeslagen · v1.8.0</div><button class="header-menu" type="button" aria-label="Acties openen" title="Acties" onclick="openActions()">☰</button><div id="updateNotice" style="display:none;margin-top:9px;background:#fff0b8;color:#173b60;padding:9px 11px;border-radius:10px;font-size:13px;font-weight:750"><span id="updateText">Nieuwe versie beschikbaar.</span> <button id="updateButton" onclick="applyAppUpdate()" style="margin-left:7px;border:0;border-radius:8px;padding:7px 10px;background:#173b60;color:white;font-weight:800">Bijwerken</button></div></header>
 <main id="app"></main>
 <nav class="bottom">
 <button class="nav on" data-tab="spel"><b>🎲</b>Spel</button>
@@ -252,9 +252,10 @@ function next(){for(let k=1;k<=S.players.length;k++){let i=(S.active+k)%S.player
 function modal(x){dlg.innerHTML=x;ov.classList.add('show');}
 function close(){ov.classList.remove('show');}
 function closeScorePicker(){
+ // Sluit de scorekiezer altijd expliciet; niet afhankelijk van de inhoud van de popup.
  const overlay=document.getElementById('ov');
- const dialog=document.getElementById('dlg');
- if(dialog&&dialog.querySelector('.score-picker'))overlay.classList.remove('show');
+ if(overlay)overlay.classList.remove('show');
+ dlg.innerHTML='';
 }
 function say(x){toast.textContent=x;toast.classList.add('show');setTimeout(()=>toast.classList.remove('show'),2400);}
 async function requestScreenWakeLock(){
@@ -342,11 +343,14 @@ function confirmDeleteGame(id){
  const g=savedGameRows().find(x=>x.id===String(id));if(!g)return say('Deze partij staat niet meer in de historie.');
  modal(`<h2>Partij verwijderen?</h2><p>Wil je partij <b>${esc(g.id)}</b> verwijderen?</p><p>${new Date(g.date).toLocaleString('nl-NL')}<br>${g.players.map(esc).join(' & ')}</p><p class="note">De resultaten verdwijnen uit de historie en het klassement. Andere partijen blijven behouden.</p><div class="actions"><button type="button" class="secondary" onclick="closeDeleteConfirm()">Annuleren</button><button type="button" class="danger" onclick="deleteSavedGame('${esc(g.id)}')">Verwijderen</button></div>`);
 }
-function swipeStart(event,el){el.dataset.startX=String(event.touches?event.touches[0].clientX:event.clientX);el.dataset.deltaX='0';}
+function swipeStart(event,el){
+ if(event.pointerType==='mouse'&&event.button!==0)return;
+ el.dataset.startX=String(event.clientX);
+ el.dataset.deltaX='0';
+}
 function swipeMove(event,el){
  if(el.dataset.startX===undefined)return;
- const x=event.touches?event.touches[0].clientX:event.clientX;
- const dx=Math.min(0,Math.max(-110,x-Number(el.dataset.startX)));
+ const dx=Math.min(0,Math.max(-110,event.clientX-Number(el.dataset.startX)));
  el.dataset.deltaX=String(dx);
  const front=el.querySelector('.swipe-content');
  if(front)front.style.transform=`translateX(${Math.max(-92,dx)}px)`;
@@ -420,7 +424,7 @@ function tournamentUI(){
 }
 function historyUI(){
  const rows=S.history.slice().reverse(),games=savedGameRows();
- const gameCards=games.length?`<div class="swipe-list">${games.map(g=>`<div class="swipe-shell" ontouchstart="swipeStart(event,this)" ontouchmove="swipeMove(event,this)" ontouchend="swipeEnd(event,this)" onpointerdown="swipeStart(event,this)" onpointermove="swipeMove(event,this)" onpointerup="swipeEnd(event,this)"><button class="swipe-delete" type="button" onclick="confirmDeleteGame('${esc(g.id)}')">Wissen</button><div class="swipe-content"><div class="swipe-meta"><b>Partij ${esc(g.id)}</b><br><small>${new Date(g.date).toLocaleString('nl-NL')} · ${g.players.map(esc).join(' & ')}</small></div><span class="swipe-hint">← Veeg om te wissen</span></div></div>`).join('')}</div>`:'<div class="panel">Nog geen opgeslagen partijen.</div>';
+ const gameCards=games.length?`<div class="swipe-list">${games.map(g=>`<div class="swipe-shell" onpointerdown="swipeStart(event,this)" onpointermove="swipeMove(event,this)" onpointerup="swipeEnd(event,this)" onpointercancel="swipeEnd(event,this)"><button class="swipe-delete" type="button" onclick="confirmDeleteGame('${esc(g.id)}')">Wissen</button><div class="swipe-content"><div class="swipe-meta"><b>Partij ${esc(g.id)}</b><br><small>${new Date(g.date).toLocaleString('nl-NL')} · ${g.players.map(esc).join(' & ')}</small></div><span class="swipe-hint">← Veeg om te wissen</span></div></div>`).join('')}</div>`:'<div class="panel">Nog geen opgeslagen partijen.</div>';
  return `<h2>📚 Historie</h2><p class="note">Veeg een opgeslagen partij naar links om deze te verwijderen. De resultaten verdwijnen dan ook uit het klassement.</p>${gameCards}<h3 style="margin:18px 0 8px;color:var(--navy)">Resultaten per speler</h3>${rows.length?`<div class="table-wrap"><table><thead><tr><th>Partij-ID</th><th>Datum/tijd</th><th>Speler</th><th>Eindtotaal</th><th>Uitkomst</th><th>Bovenbonus</th><th>Yahtzee-bonus</th></tr></thead><tbody>${rows.map(h=>`<tr><td>${esc(h.gameId)}</td><td>${new Date(h.date).toLocaleString('nl-NL')}</td><td><b>${esc(h.player)}</b></td><td>${Number(h.total)||0}</td><td>${esc(h.outcome||'—')}</td><td>${h.upperBonus===null||h.upperBonus===undefined?'—':h.upperBonus}</td><td>${h.yahtzeeBonus===null||h.yahtzeeBonus===undefined?'—':h.yahtzeeBonus}</td></tr>`).join('')}</tbody></table></div>`:'<div class="panel">Nog geen resultaten.</div>'}`;
 }
 function openSettings(){
