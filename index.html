@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 
 
-<title>Gerrie & Sabrina Yahtzee · v1.8.3</title>
+<title>Gerrie & Sabrina Yahtzee · v1.8.4</title>
 <style>
 :root{--teal:#087f78;--navy:#173b60;--bg:#f2f5f7;--line:#dce3e8;--gold:#fff0b8;--muted:#64748b}
 *{box-sizing:border-box}
@@ -130,6 +130,9 @@ body[data-theme="light"] .badge{background:#f8efd9;color:#8a6729}
 @media(min-width:600px){main{padding:18px}.panel{padding:18px}.players{gap:12px}}
 
 
+
+.result-dialog .podium-card.tie-winner{border:2px solid #e1b85f;background:linear-gradient(160deg,#514126,#26354a);box-shadow:0 0 24px #d5ad5d33}
+
 /* Fullscreen einduitslag */
 .overlay.result-overlay{padding:0;align-items:stretch;background:radial-gradient(circle at 50% 12%,#35445f 0,#111d31 42%,#07111f 100%);overflow-y:auto}
 .dialog.result-dialog{width:100%;max-width:none;height:100dvh;max-height:100dvh;min-height:100dvh;border:0;border-radius:0;padding:calc(24px + env(safe-area-inset-top)) 22px calc(24px + env(safe-area-inset-bottom));background:transparent;box-shadow:none;display:flex;flex-direction:column;justify-content:center;overflow-y:auto}
@@ -161,7 +164,7 @@ body[data-theme="light"] .badge{background:#f8efd9;color:#8a6729}
 </style>
 </head>
 <body>
-<header><div class="brand">🎲 Gerrie & Sabrina Yahtzee</div><div class="sub">Klassieke Yahtzee · lokaal opgeslagen · v1.8.3</div><button class="header-menu" type="button" aria-label="Acties openen" title="Acties" onclick="openActions()">☰</button><div id="updateNotice" style="display:none;margin-top:9px;background:#fff0b8;color:#173b60;padding:9px 11px;border-radius:10px;font-size:13px;font-weight:750"><span id="updateText">Nieuwe versie beschikbaar.</span> <button id="updateButton" onclick="applyAppUpdate()" style="margin-left:7px;border:0;border-radius:8px;padding:7px 10px;background:#173b60;color:white;font-weight:800">Bijwerken</button></div></header>
+<header><div class="brand">🎲 Gerrie & Sabrina Yahtzee</div><div class="sub">Klassieke Yahtzee · lokaal opgeslagen · v1.8.4</div><button class="header-menu" type="button" aria-label="Acties openen" title="Acties" onclick="openActions()">☰</button><div id="updateNotice" style="display:none;margin-top:9px;background:#fff0b8;color:#173b60;padding:9px 11px;border-radius:10px;font-size:13px;font-weight:750"><span id="updateText">Nieuwe versie beschikbaar.</span> <button id="updateButton" onclick="applyAppUpdate()" style="margin-left:7px;border:0;border-radius:8px;padding:7px 10px;background:#173b60;color:white;font-weight:800">Bijwerken</button></div></header>
 <main id="app"></main>
 <nav class="bottom">
 <button class="nav on" data-tab="spel"><b>🎲</b>Spel</button>
@@ -266,7 +269,7 @@ function chooseAutoRestore(){
  const line=(item,which,label)=>item
   ?`<button class="secondary" style="width:100%;margin:5px 0;text-align:left" onclick="restoreAutoBackup('${which}')">${label} — ${new Date(item.savedAt).toLocaleString('nl-NL')}</button>`
   :`<p class="note">${label}: nog niet beschikbaar</p>`;
- modal(`<h2>Automatische reservekopieën</h2><p>Kies welke lokale reservekopie je wilt terugzetten. Je huidige gegevens worden eerst als herstelpunt bewaard.</p>${line(latest,'latest','Nieuwste reservekopie')}${line(previous,'previous','Vorige reservekopie')}<div class="actions"><button class="secondary" onclick="close()">Annuleren</button></div>`);
+ modal(`<h2>Automatische reservekopieën</h2><p>Kies welke lokale reservekopie je wilt terugzetten. Je huidige gegevens worden eerst als herstelpunt bewaard.</p>${line(latest,'latest','Nieuwste reservekopie')}${line(previous,'previous','Vorige reservekopie')}<div class="actions"><button class="secondary" onclick="closeModal()">Annuleren</button></div>`);
 }
 function restoreAutoBackup(which){
  const item=readAutoBackup(which);
@@ -274,7 +277,7 @@ function restoreAutoBackup(which){
  try{
   const restored=migrate(JSON.parse(item.data));
   clearTimeout(advanceTimer);S=restored;undoStack=[];last=null;
-  save();close();tab='spel';render();say('Automatische reservekopie teruggezet');
+  save();closeModal();tab='spel';render();say('Automatische reservekopie teruggezet');
  }catch(e){say('De automatische reservekopie kan niet worden gelezen');}
 }
 function snap(){undoStack.push(JSON.stringify(S));if(undoStack.length>50)undoStack.shift();}
@@ -288,7 +291,7 @@ function allDone(){return S.players.length>0&&S.players.every(done);}
 function next(){for(let k=1;k<=S.players.length;k++){let i=(S.active+k)%S.players.length;if(!done(S.players[i]))return i;}return S.active;}
 function modal(x){ov.classList.remove('result-overlay');dlg.classList.remove('result-dialog');dlg.innerHTML=x;ov.classList.add('show');}
 function modalResult(x){dlg.innerHTML=x;ov.classList.add('result-overlay','show');dlg.classList.add('result-dialog');}
-function close(){ov.classList.remove('show','result-overlay');dlg.classList.remove('result-dialog');dlg.innerHTML='';}
+function closeModal(){ov.classList.remove('show','result-overlay');dlg.classList.remove('result-dialog');dlg.innerHTML='';}
 function closeScorePicker(){
  // Sluit de scorekiezer altijd expliciet; niet afhankelijk van de inhoud van de popup.
  const overlay=document.getElementById('ov');
@@ -403,8 +406,8 @@ function swipeEnd(event,el){
 function deleteSavedGame(id){
  const before=S.history.length;
  snap();S.history=S.history.filter(h=>String(h.gameId||'')!==String(id));
- if(S.history.length===before){close();return say('Geen resultaten gevonden.');}
- save();close();render();say('Partij verwijderd uit historie en klassement.');
+ if(S.history.length===before){closeModal();return say('Geen resultaten gevonden.');}
+ save();closeModal();render();say('Partij verwijderd uit historie en klassement.');
 }
 function statsPanel(rows){
  if(!rows.length)return '';
@@ -432,11 +435,11 @@ function createTournament(){
  const t={id:'T-'+Date.now(),name,participants:names,status:'active',createdAt:now,endedAt:null};
  S.tournaments.push(t);S.activeTournamentId=t.id;
  if(S.started&&!S.gameSaved)S.currentTournamentId=t.id;
- save();close();tab='toernooi';render();say('Toernooi gestart.');
+ save();closeModal();tab='toernooi';render();say('Toernooi gestart.');
 }
 function tournamentCreate(){
  const names=[...new Set([...S.players.map(p=>p.name),...S.history.map(h=>h.player).filter(Boolean)])];
- modal(`<h2>Nieuw toernooi</h2><div class="field"><label>Naam toernooi</label><input id="tournamentName" placeholder="Bijv. Yahtzee Vakantie 2027"></div><div class="field"><label>Deelnemers (komma-gescheiden)</label><input id="tournamentPlayers" value="${esc(names.join(', '))}" placeholder="Gerrie, Sabrina, ..."></div><p class="note">Gebruik bestaande namen of voeg nieuwe deelnemers toe. Deelnemers moeten bij de partijen dezelfde spelersnamen gebruiken.</p><div class="actions"><button class="secondary" onclick="close()">Annuleren</button><button class="primary" onclick="createTournament()">Toernooi starten</button></div>`);
+ modal(`<h2>Nieuw toernooi</h2><div class="field"><label>Naam toernooi</label><input id="tournamentName" placeholder="Bijv. Yahtzee Vakantie 2027"></div><div class="field"><label>Deelnemers (komma-gescheiden)</label><input id="tournamentPlayers" value="${esc(names.join(', '))}" placeholder="Gerrie, Sabrina, ..."></div><p class="note">Gebruik bestaande namen of voeg nieuwe deelnemers toe. Deelnemers moeten bij de partijen dezelfde spelersnamen gebruiken.</p><div class="actions"><button class="secondary" onclick="closeModal()">Annuleren</button><button class="primary" onclick="createTournament()">Toernooi starten</button></div>`);
 }
 function tournamentRows(t){
  const map=new Map(t.participants.map(name=>[name,{player:name,played:0,won:0,lost:0,tie:0,points:0,highest:0}]));
@@ -449,10 +452,10 @@ function tournamentRows(t){
 }
 function finishTournament(id){
  const t=S.tournaments.find(x=>x.id===id);if(!t||t.status!=='active')return;
- modal(`<h2>Toernooi beëindigen?</h2><p><b>${esc(t.name)}</b></p><p>De einduitslag wordt bewaard. Alle partijen blijven ook in het algemene klassement staan.</p><div class="actions"><button class="secondary" onclick="close()">Annuleren</button><button class="danger" onclick="confirmFinishTournament('${esc(id)}')">Toernooi beëindigen</button></div>`);
+ modal(`<h2>Toernooi beëindigen?</h2><p><b>${esc(t.name)}</b></p><p>De einduitslag wordt bewaard. Alle partijen blijven ook in het algemene klassement staan.</p><div class="actions"><button class="secondary" onclick="closeModal()">Annuleren</button><button class="danger" onclick="confirmFinishTournament('${esc(id)}')">Toernooi beëindigen</button></div>`);
 }
 function confirmFinishTournament(id){
- const t=S.tournaments.find(x=>x.id===id);if(!t)return;t.status='completed';t.endedAt=new Date().toISOString();if(S.activeTournamentId===id)S.activeTournamentId=null;save();close();render();say('Toernooi beëindigd. Einduitslag bewaard.');
+ const t=S.tournaments.find(x=>x.id===id);if(!t)return;t.status='completed';t.endedAt=new Date().toISOString();if(S.activeTournamentId===id)S.activeTournamentId=null;save();closeModal();render();say('Toernooi beëindigd. Einduitslag bewaard.');
 }
 function reopenTournament(id){
  const t=S.tournaments.find(x=>x.id===id);if(!t)return;
@@ -476,7 +479,7 @@ function deleteTournamentPrompt(id){
  const t=S.tournaments.find(x=>x.id===id);if(!t)return;
  const count=S.history.filter(h=>h.tournamentId===id).length;
  const games=new Set(S.history.filter(h=>h.tournamentId===id).map(h=>h.gameId)).size;
- modal(`<h2>Toernooi verwijderen?</h2><p>Je staat op het punt <b>${esc(t.name)}</b> te verwijderen. Er zijn ${games} gekoppelde potjes en ${count} spelersresultaten.</p><p>Kies wat er met de gespeelde potjes gebeurt:</p><div class="actions"><button class="secondary" onclick="deleteTournament('${esc(id)}',false)">Alleen toernooi verwijderen</button></div><p class="note">De potjes blijven dan in de algemene historie en het algemene klassement. Ze worden alleen losgekoppeld van dit toernooi.</p><div class="actions"><button class="danger" onclick="deleteTournament('${esc(id)}',true)">Toernooi én potjes verwijderen</button></div><p class="note">De gekoppelde potjes verdwijnen dan ook uit de historie en het algemene klassement.</p><div class="actions"><button class="secondary" onclick="close()">Annuleren</button></div>`);
+ modal(`<h2>Toernooi verwijderen?</h2><p>Je staat op het punt <b>${esc(t.name)}</b> te verwijderen. Er zijn ${games} gekoppelde potjes en ${count} spelersresultaten.</p><p>Kies wat er met de gespeelde potjes gebeurt:</p><div class="actions"><button class="secondary" onclick="deleteTournament('${esc(id)}',false)">Alleen toernooi verwijderen</button></div><p class="note">De potjes blijven dan in de algemene historie en het algemene klassement. Ze worden alleen losgekoppeld van dit toernooi.</p><div class="actions"><button class="danger" onclick="deleteTournament('${esc(id)}',true)">Toernooi én potjes verwijderen</button></div><p class="note">De gekoppelde potjes verdwijnen dan ook uit de historie en het algemene klassement.</p><div class="actions"><button class="secondary" onclick="closeModal()">Annuleren</button></div>`);
 }
 function deleteTournament(id,deleteGames){
  const t=S.tournaments.find(x=>x.id===id);if(!t)return;
@@ -486,7 +489,7 @@ function deleteTournament(id,deleteGames){
  S.tournaments=S.tournaments.filter(x=>x.id!==id);
  if(S.activeTournamentId===id)S.activeTournamentId=null;
  if(S.currentTournamentId===id)S.currentTournamentId=null;
- save();close();render();
+ save();closeModal();render();
  say(deleteGames?'Toernooi en gekoppelde potjes verwijderd.':'Toernooi verwijderd; potjes behouden in historie en klassement.');
 }
 function historyUI(){
@@ -495,7 +498,7 @@ function historyUI(){
  return `<h2>📚 Historie</h2><p class="note">Veeg een opgeslagen partij naar links om deze te verwijderen. De resultaten verdwijnen dan ook uit het klassement.</p>${gameCards}<h3 style="margin:18px 0 8px;color:var(--navy)">Resultaten per speler</h3>${rows.length?`<div class="table-wrap"><table><thead><tr><th>Partij-ID</th><th>Datum/tijd</th><th>Speler</th><th>Eindtotaal</th><th>Uitkomst</th><th>Bovenbonus</th><th>Yahtzee-bonus</th></tr></thead><tbody>${rows.map(h=>`<tr><td>${esc(h.gameId)}</td><td>${new Date(h.date).toLocaleString('nl-NL')}</td><td><b>${esc(h.player)}</b></td><td>${Number(h.total)||0}</td><td>${esc(h.outcome||'—')}</td><td>${h.upperBonus===null||h.upperBonus===undefined?'—':h.upperBonus}</td><td>${h.yahtzeeBonus===null||h.yahtzeeBonus===undefined?'—':h.yahtzeeBonus}</td></tr>`).join('')}</tbody></table></div>`:'<div class="panel">Nog geen resultaten.</div>'}`;
 }
 function openSettings(){
- modal('<h2>⚙️ Instellingen</h2><div class="field"><label>Uiterlijk</label><select id="themeChoice" onchange="setTheme(this.value)"><option value="dark" '+(themeMode==='dark'?'selected':'')+'>Premium donker</option><option value="light" '+(themeMode==='light'?'selected':'')+'>Licht</option></select></div><div class="field"><label><input type="checkbox" '+(diceAnimation?'checked':'')+' onchange="setDiceAnimation(this.checked)" style="width:auto;margin-right:8px">Subtiele dobbelsteenanimatie bij score-invoer</label><p class="note">Je blijft gewoon met je eigen dobbelstenen gooien. De animatie is alleen een klein visueel accent bij het vastleggen van een score en staat standaard uit.</p></div><div class="actions"><button class="primary" onclick="close()">Gereed</button></div>');
+ modal('<h2>⚙️ Instellingen</h2><div class="field"><label>Uiterlijk</label><select id="themeChoice" onchange="setTheme(this.value)"><option value="dark" '+(themeMode==='dark'?'selected':'')+'>Premium donker</option><option value="light" '+(themeMode==='light'?'selected':'')+'>Licht</option></select></div><div class="field"><label><input type="checkbox" '+(diceAnimation?'checked':'')+' onchange="setDiceAnimation(this.checked)" style="width:auto;margin-right:8px">Subtiele dobbelsteenanimatie bij score-invoer</label><p class="note">Je blijft gewoon met je eigen dobbelstenen gooien. De animatie is alleen een klein visueel accent bij het vastleggen van een score en staat standaard uit.</p></div><div class="actions"><button class="primary" onclick="closeModal()">Gereed</button></div>');
 }
 function setTheme(value){themeMode=value==='light'?'light':'dark';localStorage.setItem('gs-yatzee-theme',themeMode);applyTheme();}
 function setDiceAnimation(value){diceAnimation=!!value;localStorage.setItem('gs-yatzee-dice-animation',diceAnimation?'1':'0');applyTheme();}
@@ -521,7 +524,7 @@ function pick(id){
 }
 function score(id,v){
  if(!S.started||S.gameSaved)return;
- snap();const who=S.active;S.players[who].scores[id]=v;last={i:who,id};save();close();render();say(`${S.players[who].name}: ${v} punten`);
+ snap();const who=S.active;S.players[who].scores[id]=v;last={i:who,id};save();closeModal();render();say(`${S.players[who].name}: ${v} punten`);
  clearTimeout(advanceTimer);
  advanceTimer=setTimeout(()=>{
   if(last&&last.i===who&&last.id===id){last=null;if(allDone()){finishGame();}else{S.active=next();save();render();}}
@@ -541,8 +544,8 @@ function showWinnerScreen(isTie){
  const max=Math.max(...S.players.map(total));
  const winners=S.players.filter(p=>total(p)===max);
  const ordered=S.players.slice().sort((a,b)=>total(b)-total(a));
- const podium=ordered.map((p,i)=>'<div class="podium-card '+(i===0?'first':'')+'"><div class="podium-rank">'+(['🥇','🥈','🥉'][i]||'🎲')+'</div><div class="podium-name">'+esc(p.name)+'</div><div class="podium-points">'+total(p)+'</div><small>punten</small></div>').join('');
- modalResult('<div class="winner-modal"><div class="winner-cup">🏆</div><div class="premium-kicker">Partij afgerond · Yahtzee!</div><div class="winner-title">'+(isTie?'Gelijkspel!':'Gewonnen!')+'</div><p class="winner-subtitle">'+(isTie?'Wat een spannende strijd tussen ':'De winnaar is ')+winners.map(p=>'<b>'+esc(p.name)+'</b>').join(' & ')+' met <b>'+max+' punten</b>.</p><div class="podium">'+podium+'</div><div class="actions"><button class="secondary" onclick="showFinalScorecard()">Scorekaart bekijken</button><button class="primary" onclick="close();newGame()">Nieuwe partij</button></div></div>');
+ const podium=ordered.map((p,i)=>{const tied=total(p)===max;const rank=isTie&&tied?'🥇':(['🥇','🥈','🥉'][i]||'🎲');return '<div class="podium-card '+(isTie&&tied?'first tie-winner':i===0?'first':'')+'"><div class="podium-rank">'+rank+'</div><div class="podium-name">'+esc(p.name)+'</div><div class="podium-points">'+total(p)+'</div><small>'+(isTie&&tied?'gedeelde winnaar':'punten')+'</small></div>';}).join('');
+ modalResult('<div class="winner-modal"><div class="winner-cup">🏆</div><div class="premium-kicker">Partij afgerond · Yahtzee!</div><div class="winner-title">'+(isTie?'Gelijkspel!':'Gewonnen!')+'</div><p class="winner-subtitle">'+(isTie?'Wat een spannende strijd tussen ':'De winnaar is ')+winners.map(p=>'<b>'+esc(p.name)+'</b>').join(' & ')+' met <b>'+max+' punten</b>.</p><div class="podium">'+podium+'</div><div class="actions"><button class="secondary" onclick="showFinalScorecard()">Scorekaart bekijken</button><button class="primary" onclick="closeModal();newGame()">Nieuwe partij</button></div></div>');
 }
 
 function showFinalScorecard(){
@@ -550,7 +553,7 @@ function showFinalScorecard(){
  const bonus='<tr><th>Bovenbonus</th>'+S.players.map(p=>'<th>'+upperBonus(p)+'</th>').join('')+'</tr>';
  const yahtzee='<tr><th>Extra Yahtzee</th>'+S.players.map(p=>'<th>'+(Number(p.yb)||0)*100+'</th>').join('')+'</tr>';
  const totals='<tr class="final"><th>Eindtotaal</th>'+S.players.map(p=>'<th>'+total(p)+'</th>').join('')+'</tr>';
- modalResult('<div class="result-scorecard"><h2>📋 Eindscorekaart</h2><p>Alle scores van deze afgeronde partij.</p><div class="table-wrap"><table style="min-width:0;width:100%"><thead><tr><th>Categorie</th>'+S.players.map(p=>'<th>'+esc(p.name)+'</th>').join('')+'</tr></thead><tbody>'+rows+bonus+yahtzee+totals+'</tbody></table></div><div class="actions"><button class="secondary" onclick="showWinnerScreen('+ (S.players.filter(p=>total(p)===Math.max(...S.players.map(total))).length>1?'true':'false') +')">Terug naar uitslag</button><button class="primary" onclick="close()">Sluiten</button></div><button class="primary" style="width:100%;margin-top:10px" onclick="close();newGame()">Nieuwe partij</button></div>');
+ modalResult('<div class="result-scorecard"><h2>📋 Eindscorekaart</h2><p>Alle scores van deze afgeronde partij.</p><div class="table-wrap"><table style="min-width:0;width:100%"><thead><tr><th>Categorie</th>'+S.players.map(p=>'<th>'+esc(p.name)+'</th>').join('')+'</tr></thead><tbody>'+rows+bonus+yahtzee+totals+'</tbody></table></div><div class="actions"><button class="secondary" onclick="showWinnerScreen('+ (S.players.filter(p=>total(p)===Math.max(...S.players.map(total))).length>1?'true':'false') +')">Terug naar uitslag</button><button class="primary" onclick="closeModal()">Sluiten</button></div><button class="primary" style="width:100%;margin-top:10px" onclick="closeModal();newGame()">Nieuwe partij</button></div>');
 }
 
 function undo(){
@@ -561,53 +564,53 @@ function undo(){
 function editScores(){
  const p=S.players[S.active],a=cats.filter(c=>p.scores[c[0]]!==undefined);
  if(!a.length)return say('Nog geen scores');
- modal(`<h2>Score wijzigen</h2>${a.map(c=>`<button class="cat" onclick="editOne('${c[0]}')"><strong>${c[1]}</strong><span class="score">${p.scores[c[0]]}</span></button>`).join('')}<div class="actions"><button class="secondary" onclick="close()">Sluiten</button></div>`);
+ modal(`<h2>Score wijzigen</h2>${a.map(c=>`<button class="cat" onclick="editOne('${c[0]}')"><strong>${c[1]}</strong><span class="score">${p.scores[c[0]]}</span></button>`).join('')}<div class="actions"><button class="secondary" onclick="closeModal()">Sluiten</button></div>`);
 }
 function editOne(id){
  const c=cats.find(x=>x[0]===id),opts=optionsFor(c);
  modal(`<h2>${c[1]} wijzigen</h2><div class="grid">${opts.map(v=>`<button class="choice" onclick="setEdit('${id}',${v})">${v}</button>`).join('')}</div><button class="danger" style="width:100%;margin-top:10px" onclick="erase('${id}')">Categorie leegmaken</button>`);
 }
-function setEdit(id,v){snap();S.players[S.active].scores[id]=v;S.gameSaved=false;save();close();render();say('Score gewijzigd. Controleer de partij en rond deze opnieuw af als iedereen klaar is.');}
-function erase(id){snap();delete S.players[S.active].scores[id];S.gameSaved=false;save();close();render();say('Categorie leeggemaakt. De partij is weer open.');}
+function setEdit(id,v){snap();S.players[S.active].scores[id]=v;S.gameSaved=false;save();closeModal();render();say('Score gewijzigd. Controleer de partij en rond deze opnieuw af als iedereen klaar is.');}
+function erase(id){snap();delete S.players[S.active].scores[id];S.gameSaved=false;save();closeModal();render();say('Categorie leeggemaakt. De partij is weer open.');}
 function extra(){
  const p=S.players[S.active];
  if(p.scores.yahtzee!==50)return say('Voor een extra Yahtzee-bonus moet Yahtzee eerst met 50 punten zijn ingevuld.');
  const upperOpen=upperIds.some(id=>p.scores[id]===undefined);
- modal(`<h2>🎲 Extra Yahtzee</h2><p>Bevestig de extra Yahtzee en kies welk getal op alle vijf dobbelstenen ligt. De app telt 100 bonuspunten bij en past daarna de Jokerregel toe.</p><div class="grid">${[1,2,3,4,5,6].map(n=>`<button class="choice" onclick="extraFace(${n})">${n}</button>`).join('')}</div><div class="actions"><button class="secondary" onclick="close()">Annuleren</button></div><p class="note">Alleen bevestigen als je daadwerkelijk opnieuw Yahtzee hebt gegooid.</p>`);
+ modal(`<h2>🎲 Extra Yahtzee</h2><p>Bevestig de extra Yahtzee en kies welk getal op alle vijf dobbelstenen ligt. De app telt 100 bonuspunten bij en past daarna de Jokerregel toe.</p><div class="grid">${[1,2,3,4,5,6].map(n=>`<button class="choice" onclick="extraFace(${n})">${n}</button>`).join('')}</div><div class="actions"><button class="secondary" onclick="closeModal()">Annuleren</button></div><p class="note">Alleen bevestigen als je daadwerkelijk opnieuw Yahtzee hebt gegooid.</p>`);
 }
 function extraFace(face){
  const p=S.players[S.active],upperId=upperIds[face-1],upperName=cats.find(c=>c[0]===upperId)[1];
  if(p.scores[upperId]===undefined){
-  modal(`<h2>Jokerregel: ${upperName}</h2><p>De bijbehorende bovenste categorie is nog open. Die moet volgens de Jokerregel worden ingevuld met ${5*face} punten.</p><div class="actions"><button class="secondary" onclick="close()">Annuleren</button><button class="primary" onclick="applyJoker('${upperId}',${5*face},${face})">+100 en ${5*face} punten</button></div>`);
+  modal(`<h2>Jokerregel: ${upperName}</h2><p>De bijbehorende bovenste categorie is nog open. Die moet volgens de Jokerregel worden ingevuld met ${5*face} punten.</p><div class="actions"><button class="secondary" onclick="closeModal()">Annuleren</button><button class="primary" onclick="applyJoker('${upperId}',${5*face},${face})">+100 en ${5*face} punten</button></div>`);
   return;
  }
  const available=lowerIds.filter(id=>p.scores[id]===undefined);
  if(available.length){
-  modal(`<h2>Jokerregel: kies categorie</h2><p>De bijbehorende bovenste categorie (${upperName}) is al ingevuld. Kies een nog open categorie in het onderste gedeelte. De score wordt volgens de Jokerregel bepaald.</p>${available.map(id=>{const c=cats.find(x=>x[0]===id),v=c[2]==='fixed'?c[3]:5*face;return `<button class="cat" onclick="applyJoker('${id}',${v},${face})"><strong>${c[1]}</strong><span class="score">${v}</span></button>`}).join('')}<div class="actions"><button class="secondary" onclick="close()">Annuleren</button></div>`);
+  modal(`<h2>Jokerregel: kies categorie</h2><p>De bijbehorende bovenste categorie (${upperName}) is al ingevuld. Kies een nog open categorie in het onderste gedeelte. De score wordt volgens de Jokerregel bepaald.</p>${available.map(id=>{const c=cats.find(x=>x[0]===id),v=c[2]==='fixed'?c[3]:5*face;return `<button class="cat" onclick="applyJoker('${id}',${v},${face})"><strong>${c[1]}</strong><span class="score">${v}</span></button>`}).join('')}<div class="actions"><button class="secondary" onclick="closeModal()">Annuleren</button></div>`);
   return;
  }
  const upperAvailable=upperIds.filter(id=>p.scores[id]===undefined);
  if(upperAvailable.length){
-  modal(`<h2>Jokerregel: bovenste gedeelte</h2><p>Er zijn geen open categorieën in het onderste gedeelte. Kies een open categorie in het bovenste gedeelte; de score is 0.</p>${upperAvailable.map(id=>`<button class="cat" onclick="applyJoker('${id}',0,${face})"><strong>${cats.find(c=>c[0]===id)[1]}</strong><span class="score">0</span></button>`).join('')}<div class="actions"><button class="secondary" onclick="close()">Annuleren</button></div>`);
+  modal(`<h2>Jokerregel: bovenste gedeelte</h2><p>Er zijn geen open categorieën in het onderste gedeelte. Kies een open categorie in het bovenste gedeelte; de score is 0.</p>${upperAvailable.map(id=>`<button class="cat" onclick="applyJoker('${id}',0,${face})"><strong>${cats.find(c=>c[0]===id)[1]}</strong><span class="score">0</span></button>`).join('')}<div class="actions"><button class="secondary" onclick="closeModal()">Annuleren</button></div>`);
   return;
  }
  say('Er is geen open categorie meer om de Jokerregel toe te passen.');
 }
 function applyJoker(id,value,face){
- snap();const who=S.active,p=S.players[who];p.yb=(Number(p.yb)||0)+1;p.scores[id]=value;last={i:who,id};save();close();render();
+ snap();const who=S.active,p=S.players[who];p.yb=(Number(p.yb)||0)+1;p.scores[id]=value;last={i:who,id};save();closeModal();render();
  say(`Extra Yahtzee: +100 bonus en ${value} punten bij ${cats.find(c=>c[0]===id)[1]}`);
  clearTimeout(advanceTimer);
  advanceTimer=setTimeout(()=>{if(last&&last.i===who&&last.id===id){last=null;if(allDone())finishGame();else{S.active=next();save();render();}}},1500);
 }
 function newGame(){
- modal(`<h2>Nieuwe partij</h2><p>Met dezelfde spelers verder spelen?</p><div class="actions"><button class="primary" onclick="startSame()">Ja, dezelfde</button><button class="secondary" onclick="newNames()">Andere spelers</button></div><div class="actions"><button class="secondary" onclick="close()">Annuleren</button></div>`);
+ modal(`<h2>Nieuwe partij</h2><p>Met dezelfde spelers verder spelen?</p><div class="actions"><button class="primary" onclick="startSame()">Ja, dezelfde</button><button class="secondary" onclick="newNames()">Andere spelers</button></div><div class="actions"><button class="secondary" onclick="closeModal()">Annuleren</button></div>`);
 }
 function cancelAndRestart(){
  if(!S.started||S.gameSaved)return say('Er is geen lopende partij om te annuleren.');
- modal(`<h2>Partij annuleren?</h2><p>De huidige, onafgeronde partij wordt verwijderd en niet opgenomen in de historie. Daarna start direct een nieuwe partij met dezelfde spelers.</p><div class="actions"><button class="secondary" onclick="close()">Terug</button><button class="danger" onclick="confirmCancelAndRestart()">Ja, opnieuw beginnen</button></div>`);
+ modal(`<h2>Partij annuleren?</h2><p>De huidige, onafgeronde partij wordt verwijderd en niet opgenomen in de historie. Daarna start direct een nieuwe partij met dezelfde spelers.</p><div class="actions"><button class="secondary" onclick="closeModal()">Terug</button><button class="danger" onclick="confirmCancelAndRestart()">Ja, opnieuw beginnen</button></div>`);
 }
 function confirmCancelAndRestart(){
- if(!S.started||S.gameSaved){close();return;}
+ if(!S.started||S.gameSaved){closeModal();return;}
  clearTimeout(advanceTimer);
  snap();
  const names=S.players.map(p=>p.name);
@@ -618,7 +621,7 @@ function confirmCancelAndRestart(){
  S.gameSaved=false;
  last=null;
  save();
- close();
+ closeModal();
  tab='spel';
  if(updatePending){
   // De nieuwe partij is lokaal opgeslagen; annuleren is een veilig update-moment.
@@ -630,13 +633,13 @@ function confirmCancelAndRestart(){
 }
 function startSame(){begin(S.players.map(p=>p.name));}
 function newNames(){
- modal(`<h2>Spelers instellen</h2><div class="field"><label>Aantal spelers</label><select id="num" onchange="namesForm()">${[2,3,4,5,6].map(n=>`<option>${n}</option>`).join('')}</select></div><div id="names"></div><div class="actions"><button class="secondary" onclick="close()">Annuleren</button><button class="primary" onclick="createNames()">Start</button></div>`);namesForm();
+ modal(`<h2>Spelers instellen</h2><div class="field"><label>Aantal spelers</label><select id="num" onchange="namesForm()">${[2,3,4,5,6].map(n=>`<option>${n}</option>`).join('')}</select></div><div id="names"></div><div class="actions"><button class="secondary" onclick="closeModal()">Annuleren</button><button class="primary" onclick="createNames()">Start</button></div>`);namesForm();
 }
 function namesForm(){const el=document.getElementById('num');if(!el)return;const n=Number(el.value);document.getElementById('names').innerHTML=Array.from({length:n},(_,i)=>`<div class="field"><label>Speler ${i+1}</label><input class="nm" value="${esc(['Gerrie','Sabrina','Speler 3','Speler 4','Speler 5','Speler 6'][i])}"></div>`).join('');}
 function createNames(){begin(Array.from(document.querySelectorAll('.nm')).map(x=>x.value.trim()||'Speler'));}
 function begin(names){
  if(S.started&&!S.gameSaved&&!allDone()){
-  modal(`<h2>Partij nog niet afgerond</h2><p>De huidige partij is nog niet compleet. Wil je deze partij verlaten? De niet-afgeronde partij wordt niet in de historie opgenomen.</p><div class="actions"><button class="secondary" onclick="close()">Annuleren</button><button class="danger" onclick="beginWithTournamentChoice(${JSON.stringify(names).replace(/"/g,'&quot;')})">Nieuwe partij starten</button></div>`);return;
+  modal(`<h2>Partij nog niet afgerond</h2><p>De huidige partij is nog niet compleet. Wil je deze partij verlaten? De niet-afgeronde partij wordt niet in de historie opgenomen.</p><div class="actions"><button class="secondary" onclick="closeModal()">Annuleren</button><button class="danger" onclick="beginWithTournamentChoice(${JSON.stringify(names).replace(/"/g,'&quot;')})">Nieuwe partij starten</button></div>`);return;
  }
  beginWithTournamentChoice(names);
 }
@@ -647,7 +650,7 @@ function beginWithTournamentChoice(names){
  beginConfirmed(names,active?active.id:null);
 }
 function beginConfirmed(names,tournamentId=null){
- snap();S.players=names.map(mk);S.active=0;S.started=true;S.game++;S.gameSaved=false;S.currentTournamentId=tournamentId;last=null;save();close();tab='spel';
+ snap();S.players=names.map(mk);S.active=0;S.started=true;S.game++;S.gameSaved=false;S.currentTournamentId=tournamentId;last=null;save();closeModal();tab='spel';
  if(updatePending){
   // De nieuwe partij is eerst veilig lokaal opgeslagen. Dit is het afgesproken update-moment.
   // Na herladen wordt dezelfde nieuwe partij vanuit localStorage teruggezet.
@@ -657,11 +660,11 @@ function beginConfirmed(names,tournamentId=null){
  render();say('Nieuwe partij gestart');
 }
 function rename(){
- modal(`<h2>Spelers aanpassen</h2>${S.players.map((p,i)=>`<div class="field"><label>Speler ${i+1}</label><input id="rn${i}" value="${esc(p.name)}"></div>`).join('')}<div class="actions"><button class="secondary" onclick="close()">Annuleren</button><button class="primary" onclick="renameOK()">Opslaan</button></div>`);
+ modal(`<h2>Spelers aanpassen</h2>${S.players.map((p,i)=>`<div class="field"><label>Speler ${i+1}</label><input id="rn${i}" value="${esc(p.name)}"></div>`).join('')}<div class="actions"><button class="secondary" onclick="closeModal()">Annuleren</button><button class="primary" onclick="renameOK()">Opslaan</button></div>`);
 }
-function renameOK(){snap();S.players.forEach((p,i)=>p.name=document.getElementById('rn'+i).value.trim()||p.name);save();close();render();say('Spelersnamen aangepast');}
+function renameOK(){snap();S.players.forEach((p,i)=>p.name=document.getElementById('rn'+i).value.trim()||p.name);save();closeModal();render();say('Spelersnamen aangepast');}
 function clearHist(){
- modal(`<h2>Historie wissen?</h2><p>Dit verwijdert de opgeslagen historie en het klassement. De lopende partij blijft staan. Maak zo nodig eerst een reservekopie.</p><div class="actions"><button class="secondary" onclick="close()">Annuleren</button><button class="danger" onclick="S.history=[];save();close();render();say('Historie gewist')">Wissen</button></div>`);
+ modal(`<h2>Historie wissen?</h2><p>Dit verwijdert de opgeslagen historie en het klassement. De lopende partij blijft staan. Maak zo nodig eerst een reservekopie.</p><div class="actions"><button class="secondary" onclick="closeModal()">Annuleren</button><button class="danger" onclick="S.history=[];save();closeModal();render();say('Historie gewist')">Wissen</button></div>`);
 }
 function downloadFile(name,content,type){
  const blob=new Blob([content],{type}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
@@ -683,14 +686,14 @@ function exportCSV(){
  say('Excel-bestanden worden klaargezet');
 }
 function chooseRestore(){
- modal(`<h2>Reservekopie terugzetten</h2><p>Kies het JSON-reservekopiebestand dat je eerder hebt opgeslagen. De huidige spelgegevens worden vervangen door de gegevens uit dat bestand.</p><div class="field"><input type="file" id="restoreFile" accept=".json,application/json"></div><div class="actions"><button class="secondary" onclick="close()">Annuleren</button><button class="primary" onclick="restoreJSON()">Terugzetten</button></div>`);
+ modal(`<h2>Reservekopie terugzetten</h2><p>Kies het JSON-reservekopiebestand dat je eerder hebt opgeslagen. De huidige spelgegevens worden vervangen door de gegevens uit dat bestand.</p><div class="field"><input type="file" id="restoreFile" accept=".json,application/json"></div><div class="actions"><button class="secondary" onclick="closeModal()">Annuleren</button><button class="primary" onclick="restoreJSON()">Terugzetten</button></div>`);
 }
 function restoreJSON(){
  const f=document.getElementById('restoreFile').files[0];if(!f)return say('Selecteer eerst een reservekopiebestand');
- const reader=new FileReader();reader.onload=()=>{try{const parsed=JSON.parse(reader.result),state=parsed.state||parsed;S=migrate(state);undoStack=[];last=null;save();close();tab='spel';render();say('Reservekopie teruggezet');}catch(e){say('Dit bestand is geen geldige Yahtzee-reservekopie');}};reader.readAsText(f);
+ const reader=new FileReader();reader.onload=()=>{try{const parsed=JSON.parse(reader.result),state=parsed.state||parsed;S=migrate(state);undoStack=[];last=null;save();closeModal();tab='spel';render();say('Reservekopie teruggezet');}catch(e){say('Dit bestand is geen geldige Yahtzee-reservekopie');}};reader.readAsText(f);
 }
 document.querySelectorAll('.nav').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;render();});
-ov.onclick=e=>{if(e.target===ov)close();};
+ov.onclick=e=>{if(e.target===ov)closeModal();};
 let updatePending=false;
 function updateSafe(){return !S.started||S.gameSaved;}
 function showUpdateNotice(){
