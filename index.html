@@ -475,8 +475,17 @@ function showWinnerScreen(isTie){
  const winners=S.players.filter(p=>total(p)===max);
  const ordered=S.players.slice().sort((a,b)=>total(b)-total(a));
  const podium=ordered.map((p,i)=>'<div class="podium-card '+(i===0?'first':'')+'"><div class="podium-rank">'+(['🥇','🥈','🥉'][i]||'🎲')+'</div><div class="podium-name">'+esc(p.name)+'</div><div class="podium-points">'+total(p)+'</div><small>punten</small></div>').join('');
- modal('<div class="winner-modal"><div class="winner-cup">🏆</div><div class="premium-kicker">Partij afgerond</div><div class="winner-title">'+(isTie?'Gelijkspel!':'Gewonnen!')+'</div><p>'+(isTie?'Gefeliciteerd aan ':'De winnaar is ')+winners.map(p=>'<b>'+esc(p.name)+'</b>').join(' & ')+' met '+max+' punten.</p><div class="podium">'+podium+'</div><div class="actions"><button class="secondary" onclick="close()">Scorekaart bekijken</button><button class="primary" onclick="close();newGame()">Nieuwe partij</button></div></div>');
+ modal('<div class="winner-modal"><div class="winner-cup">🏆</div><div class="premium-kicker">Partij afgerond</div><div class="winner-title">'+(isTie?'Gelijkspel!':'Gewonnen!')+'</div><p>'+(isTie?'Gefeliciteerd aan ':'De winnaar is ')+winners.map(p=>'<b>'+esc(p.name)+'</b>').join(' & ')+' met '+max+' punten.</p><div class="podium">'+podium+'</div><div class="actions"><button class="secondary" onclick="showFinalScorecard()">Scorekaart bekijken</button><button class="primary" onclick="close();newGame()">Nieuwe partij</button></div></div>');
 }
+
+function showFinalScorecard(){
+ const rows=cats.map(cat=>'<tr><td>'+esc(cat[1])+'</td>'+S.players.map(p=>'<td>'+((p.scores[cat[0]]===undefined)?'—':Number(p.scores[cat[0]]))+'</td>').join('')+'</tr>').join('');
+ const bonus='<tr><th>Bovenbonus</th>'+S.players.map(p=>'<th>'+upperBonus(p)+'</th>').join('')+'</tr>';
+ const yahtzee='<tr><th>Extra Yahtzee</th>'+S.players.map(p=>'<th>'+(Number(p.yb)||0)*100+'</th>').join('')+'</tr>';
+ const totals='<tr class="final"><th>Eindtotaal</th>'+S.players.map(p=>'<th>'+total(p)+'</th>').join('')+'</tr>';
+ modal('<h2>📋 Eindscorekaart</h2><p>Alle scores van deze afgeronde partij op één overzicht.</p><div class="table-wrap"><table style="min-width:0;width:100%"><thead><tr><th>Categorie</th>'+S.players.map(p=>'<th>'+esc(p.name)+'</th>').join('')+'</tr></thead><tbody>'+rows+bonus+yahtzee+totals+'</tbody></table></div><div class="actions"><button class="secondary" onclick="showWinnerScreen('+ (S.players.filter(p=>total(p)===Math.max(...S.players.map(total))).length>1?'true':'false') +')">Terug naar uitslag</button><button class="primary" onclick="close()">Sluiten</button></div><button class="primary" style="width:100%;margin-top:9px" onclick="close();newGame()">Nieuwe partij</button>');
+}
+
 function undo(){
  clearTimeout(advanceTimer);
  if(!undoStack.length){say('Geen actie om te herstellen');return;}
