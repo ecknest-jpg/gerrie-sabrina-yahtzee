@@ -27,9 +27,9 @@ h2{font-size:21px;color:var(--navy);margin:8px 0 12px}
 .status{background:var(--navy);color:white;border-radius:13px;padding:12px;margin:12px 0;display:flex;justify-content:space-between;gap:8px}
 .heading{font-size:12px;font-weight:850;color:var(--muted);letter-spacing:.6px;margin:17px 3px 8px;text-transform:uppercase}
 .sheet{overflow:hidden}
-.cat{width:100%;display:flex;justify-content:space-between;align-items:center;text-align:left;background:white;padding:13px 14px;border:0;border-bottom:1px solid var(--line);min-height:53px}
+.cat{width:100%;display:flex;justify-content:space-between;align-items:center;text-align:left;background:white;padding:12px 14px;border:0;border-bottom:1px solid var(--line);min-height:57px}
 .cat:nth-child(even){background:#f7f9fa}.cat.last{background:var(--gold)!important;box-shadow:inset 5px 0 var(--teal)}
-.cat:disabled{opacity:1}.cat strong{font-size:16px;display:flex;align-items:center;gap:9px}.die-face{display:inline-block;min-width:44px;font-size:38px;font-weight:900;line-height:1.05;vertical-align:middle;text-shadow:-.45px 0 currentColor,.45px 0 currentColor,0 -.45px currentColor,0 .45px currentColor}.cat-icon{display:inline-flex;flex:0 0 auto;align-items:center;gap:4px;line-height:1}.cat-die{display:block;width:36px;height:36px;flex:0 0 36px}.cat-label{display:inline-block}.score{font-size:19px;font-weight:850;color:var(--navy)}.empty{color:#9aa6b2}
+.cat:disabled{opacity:1}.cat strong{font-size:16px;display:flex;align-items:center;gap:10px;min-width:0}.cat-info{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0}.cat-help{font-size:11px;color:var(--muted);font-weight:550;line-height:1.2}.die-face{display:inline-block;min-width:44px;font-size:38px;font-weight:900;line-height:1.05;vertical-align:middle;text-shadow:-.45px 0 currentColor,.45px 0 currentColor,0 -.45px currentColor,0 .45px currentColor}.cat-icon{display:inline-flex;flex:0 0 auto;align-items:center;gap:4px;line-height:1}.cat-die{display:block;width:36px;height:36px;flex:0 0 36px}.cat-label{display:inline-block}.score{font-size:19px;font-weight:850;color:var(--navy)}.empty{color:#9aa6b2}
 .tot{display:flex;justify-content:space-between;padding:11px 14px;background:#edf2f5;border-bottom:1px solid var(--line);font-weight:750}
 .final{background:var(--navy);color:white;font-size:18px}
 .tools{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:13px 0}
@@ -38,7 +38,7 @@ h2{font-size:21px;color:var(--navy);margin:8px 0 12px}
 .tool{background:white;color:var(--navy);box-shadow:0 4px 16px #173b6014;font-size:12px}.tool b{display:block;font-size:19px}
 .primary{background:var(--teal);color:white}.secondary{background:#e9eef2;color:var(--navy)}.danger{background:#fff0f0;color:#a52c2c}
 .bottom{position:fixed;bottom:0;left:0;right:0;background:white;border-top:1px solid var(--line);padding:7px 6px calc(7px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(4,1fr);z-index:4}
-.nav{background:white;color:var(--muted);font-size:10px;font-weight:750;padding:4px 2px;border:0;white-space:nowrap}.nav b{display:block;font-size:18px;line-height:1.15;margin-bottom:2px}.nav.on{color:var(--teal)}
+.nav{background:white;color:var(--muted);font-size:11px;font-weight:800;padding:5px 2px;border:0;white-space:nowrap;min-height:48px}.nav b{display:block;font-size:19px;line-height:1.15;margin-bottom:3px}.nav.on{color:var(--teal)}
 .overlay{position:fixed;inset:0;background:#071827bb;display:none;align-items:flex-end;justify-content:center;padding:10px;z-index:10}
 .overlay.show{display:flex}.dialog{width:min(100%,520px);max-height:88dvh;overflow:auto;background:white;border-radius:22px;padding:19px}
 .dialog h2{margin:0 0 7px;font-size:22px}.dialog p{font-size:14px;color:var(--muted);line-height:1.45}
@@ -50,8 +50,8 @@ h2{font-size:21px;color:var(--navy);margin:8px 0 12px}
 .field input,.field select{width:100%;border:1px solid var(--line);border-radius:10px;padding:12px;font:inherit;font-size:16px}
 .row{display:flex;justify-content:space-between;gap:8px;padding:12px 0;border-bottom:1px solid var(--line)}
 .table-wrap{overflow-x:auto;background:white;border-radius:13px;box-shadow:0 5px 20px #173b6014}
-table{border-collapse:collapse;width:100%;min-width:680px;font-size:13px}
-th,td{padding:10px 9px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
+.table-wrap{-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}table{border-collapse:collapse;width:100%;min-width:620px;font-size:12px}
+th,td{padding:9px 8px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
 th{background:var(--navy);color:white;position:sticky;top:0}
 tr:nth-child(even) td{background:#f7f9fa}
 .toast{position:fixed;bottom:calc(88px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:var(--navy);color:white;padding:12px 18px;border-radius:12px;opacity:0;z-index:20;font-weight:800;pointer-events:none;text-align:center;max-width:90%}
@@ -290,7 +290,7 @@ function gameUI(){
  const diceFaces={ones:[1],twos:[2],threes:[3],fours:[4],fives:[5],sixes:[6],three:[3,3,3],four:[3,3,3,3],full:[3,3,5,5,5],small:[1,2,3,4],large:[1,2,3,4,5],yahtzee:[6,6,6,6,6],chance:[1,2,3,4,5,6]};
  const pipMap={1:[[18,18]],2:[[10,10],[26,26]],3:[[10,10],[18,18],[26,26]],4:[[10,10],[26,10],[10,26],[26,26]],5:[[10,10],[26,10],[18,18],[10,26],[26,26]],6:[[10,9],[26,9],[10,18],[26,18],[10,27],[26,27]]};
  const diceIcons=key=>(diceFaces[key]||[1]).map(n=>`<svg class="cat-die" viewBox="0 0 36 36" role="img" aria-label="${n}"><rect x="1.5" y="1.5" width="33" height="33" rx="3.5" fill="#fff" stroke="#173b60" stroke-width="2"/>${pipMap[n].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3.15" fill="#173b60"/>`).join('')}</svg>`).join('');
- const list=cats.map((c,i)=>`<button class="cat ${last&&last.i===S.active&&last.id===c[0]?'last':''}" ${!S.gameSaved&&p.scores[c[0]]===undefined?`onclick="pick('${c[0]}')"`:'disabled'}><strong>${i<6?`<span class="cat-icon" aria-hidden="true">${diceIcons(c[0])}</span>`:`<span class="cat-icon" aria-hidden="true">${diceIcons(c[0])}</span><span class="cat-label">${c[1]}</span>`}${i<6?`<small style="display:block;font-size:11px;color:#64748b;font-weight:500">Tel alle ${i+1}-en bij elkaar op</small>`:''}</strong><span class="score ${p.scores[c[0]]===undefined?'empty':''}">${p.scores[c[0]]===undefined?'＋':p.scores[c[0]]}</span></button>`).join('');
+ const list=cats.map((c,i)=>`<button class="cat ${last&&last.i===S.active&&last.id===c[0]?'last':''}" ${!S.gameSaved&&p.scores[c[0]]===undefined?`onclick="pick('${c[0]}')"`:'disabled'}><strong><span class="cat-icon" aria-hidden="true">${diceIcons(c[0])}</span><span class="cat-info"><span class="cat-label">${c[1]}</span>${i<6?`<small class="cat-help">Tel alle ${i+1}-en bij elkaar op</small>`:''}</span></strong><span class="score ${p.scores[c[0]]===undefined?'empty':''}">${p.scores[c[0]]===undefined?'＋':p.scores[c[0]]}</span></button>`).join('');
  const status=S.gameSaved?`<strong>Partij opgeslagen</strong><span><span class="badge">Automatisch</span></span>`:`<strong>${done(p)?'Speler klaar':'Beurt: '+esc(p.name)}</strong><span>Ingevuld ${Object.keys(p.scores).length}/13</span>`;
  return `<div class="players">${ps}</div><div class="score-sticky"><div class="status">${status}</div></div>
  <div class="heading">Bovenste gedeelte</div><div class="sheet">${list.split('</button>').slice(0,6).join('</button>')+'</button>'}
