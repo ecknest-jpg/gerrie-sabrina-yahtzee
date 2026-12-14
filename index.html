@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 
 
-<title>Gerrie & Sabrina Yahtzee · v1.8.1</title>
+<title>Gerrie & Sabrina Yahtzee · v1.8.2</title>
 <style>
 :root{--teal:#087f78;--navy:#173b60;--bg:#f2f5f7;--line:#dce3e8;--gold:#fff0b8;--muted:#64748b}
 *{box-sizing:border-box}
@@ -132,7 +132,7 @@ body[data-theme="light"] .badge{background:#f8efd9;color:#8a6729}
 </style>
 </head>
 <body>
-<header><div class="brand">🎲 Gerrie & Sabrina Yahtzee</div><div class="sub">Klassieke Yahtzee · lokaal opgeslagen · v1.8.1</div><button class="header-menu" type="button" aria-label="Acties openen" title="Acties" onclick="openActions()">☰</button><div id="updateNotice" style="display:none;margin-top:9px;background:#fff0b8;color:#173b60;padding:9px 11px;border-radius:10px;font-size:13px;font-weight:750"><span id="updateText">Nieuwe versie beschikbaar.</span> <button id="updateButton" onclick="applyAppUpdate()" style="margin-left:7px;border:0;border-radius:8px;padding:7px 10px;background:#173b60;color:white;font-weight:800">Bijwerken</button></div></header>
+<header><div class="brand">🎲 Gerrie & Sabrina Yahtzee</div><div class="sub">Klassieke Yahtzee · lokaal opgeslagen · v1.8.2</div><button class="header-menu" type="button" aria-label="Acties openen" title="Acties" onclick="openActions()">☰</button><div id="updateNotice" style="display:none;margin-top:9px;background:#fff0b8;color:#173b60;padding:9px 11px;border-radius:10px;font-size:13px;font-weight:750"><span id="updateText">Nieuwe versie beschikbaar.</span> <button id="updateButton" onclick="applyAppUpdate()" style="margin-left:7px;border:0;border-radius:8px;padding:7px 10px;background:#173b60;color:white;font-weight:800">Bijwerken</button></div></header>
 <main id="app"></main>
 <nav class="bottom">
 <button class="nav on" data-tab="spel"><b>🎲</b>Spel</button>
@@ -438,9 +438,26 @@ function tournamentUI(){
   const rows=tournamentRows(t),games=new Set(S.history.filter(h=>h.tournamentId===t.id).map(h=>h.gameId)).size;
   const isActive=t.id===S.activeTournamentId&&t.status==='active';
   const body=rows.map((r,i)=>`<tr><td>${i+1}</td><td><b>${esc(r.player)}</b></td><td>${r.won}</td><td>${r.lost}</td><td>${r.tie}</td><td>${r.played}</td><td>${r.points}</td><td>${r.average.toFixed(1).replace('.',',')}</td><td>${r.highest}</td></tr>`).join('');
-  return `<div class="panel" style="margin:12px 0"><div class="row" style="justify-content:space-between;align-items:center"><b>${esc(t.name)}</b><span class="badge">${isActive?'Actief':'Beëindigd'}</span></div><p class="note">${t.participants.map(esc).join(' · ')}<br>${games} potjes · gestart ${new Date(t.createdAt).toLocaleDateString('nl-NL')}</p><div class="table-wrap"><table><thead><tr><th>#</th><th>Speler</th><th>Gew.</th><th>Verl.</th><th>Gelijk</th><th>Potjes</th><th>Punten</th><th>Gem.</th><th>Hoogste</th></tr></thead><tbody>${body}</tbody></table></div>${isActive?`<div class="actions"><button class="danger" onclick="finishTournament('${esc(t.id)}')">Toernooi beëindigen</button></div>`:`<div class="actions"><button class="secondary" onclick="reopenTournament('${esc(t.id)}')">Opnieuw openen</button></div>`}</div>`;
+  return `<div class="panel" style="margin:12px 0"><div class="row" style="justify-content:space-between;align-items:center"><b>${esc(t.name)}</b><span class="badge">${isActive?'Actief':'Beëindigd'}</span></div><p class="note">${t.participants.map(esc).join(' · ')}<br>${games} potjes · gestart ${new Date(t.createdAt).toLocaleDateString('nl-NL')}</p><div class="table-wrap"><table><thead><tr><th>#</th><th>Speler</th><th>Gew.</th><th>Verl.</th><th>Gelijk</th><th>Potjes</th><th>Punten</th><th>Gem.</th><th>Hoogste</th></tr></thead><tbody>${body}</tbody></table></div>${isActive?`<div class="actions"><button class="danger" onclick="finishTournament('${esc(t.id)}')">Toernooi beëindigen</button><button class="secondary" onclick="deleteTournamentPrompt('${esc(t.id)}')">Verwijderen</button></div>`:`<div class="actions"><button class="secondary" onclick="reopenTournament('${esc(t.id)}')">Opnieuw openen</button><button class="danger" onclick="deleteTournamentPrompt('${esc(t.id)}')">Verwijderen</button></div>`}</div>`;
  }).join('');
  return `<h2>🏆 Toernooi</h2>${active?`<div class="panel"><b>Actief toernooi: ${esc(active.name)}</b><p class="note">Iedere nieuwe partij wordt automatisch aan dit toernooi gekoppeld.</p></div>`:'<p class="note">Er is geen actief toernooi.</p>'}<button class="primary" style="width:100%" onclick="tournamentCreate()">＋ Nieuw toernooi</button>${cards||'<div class="panel">Nog geen toernooien. Maak je eerste toernooi aan.</div>'}`;
+}
+function deleteTournamentPrompt(id){
+ const t=S.tournaments.find(x=>x.id===id);if(!t)return;
+ const count=S.history.filter(h=>h.tournamentId===id).length;
+ const games=new Set(S.history.filter(h=>h.tournamentId===id).map(h=>h.gameId)).size;
+ modal(`<h2>Toernooi verwijderen?</h2><p>Je staat op het punt <b>${esc(t.name)}</b> te verwijderen. Er zijn ${games} gekoppelde potjes en ${count} spelersresultaten.</p><p>Kies wat er met de gespeelde potjes gebeurt:</p><div class="actions"><button class="secondary" onclick="deleteTournament('${esc(id)}',false)">Alleen toernooi verwijderen</button></div><p class="note">De potjes blijven dan in de algemene historie en het algemene klassement. Ze worden alleen losgekoppeld van dit toernooi.</p><div class="actions"><button class="danger" onclick="deleteTournament('${esc(id)}',true)">Toernooi én potjes verwijderen</button></div><p class="note">De gekoppelde potjes verdwijnen dan ook uit de historie en het algemene klassement.</p><div class="actions"><button class="secondary" onclick="close()">Annuleren</button></div>`);
+}
+function deleteTournament(id,deleteGames){
+ const t=S.tournaments.find(x=>x.id===id);if(!t)return;
+ snap();
+ if(deleteGames)S.history=S.history.filter(h=>h.tournamentId!==id);
+ else S.history.forEach(h=>{if(h.tournamentId===id)delete h.tournamentId;});
+ S.tournaments=S.tournaments.filter(x=>x.id!==id);
+ if(S.activeTournamentId===id)S.activeTournamentId=null;
+ if(S.currentTournamentId===id)S.currentTournamentId=null;
+ save();close();render();
+ say(deleteGames?'Toernooi en gekoppelde potjes verwijderd.':'Toernooi verwijderd; potjes behouden in historie en klassement.');
 }
 function historyUI(){
  const rows=S.history.slice().reverse(),games=savedGameRows();
