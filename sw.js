@@ -1,4 +1,4 @@
-const CACHE_NAME = 'gs-yatzee-v1.8.1';
+const CACHE_NAME = 'gs-yatzee-v1.8.2';
 const APP_PREFIX = 'gs-yatzee-';
 const APP_FILES = [
   './',
