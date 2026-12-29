@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 
 
-<title>Gerrie & Sabrina Yahtzee · v1.8.6</title>
+<title>Gerrie & Sabrina Yahtzee · v1.8.7</title>
 <style>
 :root{--teal:#087f78;--navy:#173b60;--bg:#f2f5f7;--line:#dce3e8;--gold:#fff0b8;--muted:#64748b}
 *{box-sizing:border-box}
@@ -161,10 +161,45 @@ body[data-theme="light"] .badge{background:#f8efd9;color:#8a6729}
 @keyframes cupPop{0%{transform:translateY(18px) scale(.7);opacity:0}70%{transform:translateY(-4px) scale(1.08);opacity:1}100%{transform:translateY(0) scale(1)}}
 @media(max-height:700px){.result-dialog .winner-modal{padding:4px 0}.result-dialog .winner-cup{font-size:64px}.result-dialog .podium{margin:12px 0 16px}.result-dialog .podium-card{padding:10px 6px}}
 
+/* Spelersprofielen en avatars (v1.8.7) */
+.avatar{display:inline-block;flex:0 0 auto;width:30px;height:30px;border-radius:50%;overflow:hidden;vertical-align:middle;box-shadow:0 0 0 2px #c49b4f}
+.avatar svg{display:block;width:100%;height:100%}
+.avatar.m{width:52px;height:52px}.avatar.xl{width:132px;height:132px;box-shadow:0 0 0 4px #c49b4f,0 10px 28px #0004}
+.with-avatar{display:inline-flex;align-items:center;gap:9px;padding:2px;text-align:left}
+.player-link{border:0;background:none;color:inherit;font:inherit;cursor:pointer;min-height:44px}
+td .player-link{text-decoration:underline;text-decoration-color:#c49b4f;text-underline-offset:4px}
+button.podium-card{color:inherit;font:inherit;cursor:pointer;width:100%}
+.podium-card .avatar{margin:5px auto 8px;display:block}
+.podium-card.profile-card:active{border-color:#c49b4f;background:#c49b4f22}
+.profile-head{text-align:center;padding:22px 15px}
+.profile-head .avatar{display:block;margin:0 auto 14px}
+.profile-name{font-size:30px;line-height:1.15;margin:0 0 14px;overflow-wrap:anywhere}
+.profile-back{margin:2px 0 12px;padding:12px 16px}
+.profile-win{font-size:17px;font-weight:850;margin-top:4px}
+.trend{display:flex;gap:4px;margin-top:14px;border-bottom:1px solid var(--line)}
+.trend-item{flex:1 1 0;min-width:0;max-width:52px;border:0;background:none;color:inherit;font:inherit;padding:0;cursor:pointer}
+.trend-plot{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:165px}
+.trend-value{font-size:12px;font-weight:800;margin-bottom:4px}
+.trend-bar{width:min(100%,24px);min-height:2px;border-radius:4px 4px 0 0;background:#718198}
+.trend-bar.gewonnen{background:#b58a3d}.trend-bar.gelijk{background:#2f7f98}
+.trend-key{font-size:12px;font-weight:800;color:var(--muted);padding:6px 0 8px;border-top:1px solid var(--line)}
+.trend-item[aria-pressed="true"] .trend-key{color:inherit;box-shadow:inset 0 -3px #c49b4f}
+.trend-detail{font-size:15px;font-weight:750;margin:12px 0 8px;min-height:22px}
+.trend-legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--muted)}
+.trend-legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.avatar-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:8px 0 4px}
+.avatar-option{border:2px solid transparent;border-radius:16px;background:none;color:inherit;font:inherit;font-size:12px;font-weight:750;padding:8px 2px;cursor:pointer;min-width:0}
+.avatar-option .avatar{display:block;width:60px;height:60px;margin:0 auto 6px}
+.avatar-option[aria-pressed="true"]{border-color:#c49b4f;background:#c49b4f22}
+.avatar-group{font-size:15px;font-weight:850;margin:16px 0 0}
+@media(max-width:350px){.avatar-option .avatar{width:50px;height:50px}}
+/* Lange uitslagen blijven vanaf de bovenkant scrollbaar. */
+.dialog.result-dialog{justify-content:flex-start}.result-dialog .result-scorecard{margin:auto}
+
 </style>
 </head>
 <body>
-<header><div class="brand">🎲 Gerrie & Sabrina Yahtzee</div><div class="sub">Klassieke Yahtzee · lokaal opgeslagen · v1.8.6</div><button class="header-menu" type="button" aria-label="Acties openen" title="Acties" onclick="openActions()">☰</button><div id="updateNotice" style="display:none;margin-top:9px;background:#fff0b8;color:#173b60;padding:9px 11px;border-radius:10px;font-size:13px;font-weight:750"><span id="updateText">Nieuwe versie beschikbaar.</span> <button id="updateButton" onclick="applyAppUpdate()" style="margin-left:7px;border:0;border-radius:8px;padding:7px 10px;background:#173b60;color:white;font-weight:800">Bijwerken</button></div></header>
+<header><div class="brand">🎲 Gerrie & Sabrina Yahtzee</div><div class="sub">Klassieke Yahtzee · lokaal opgeslagen · v1.8.7</div><button class="header-menu" type="button" aria-label="Acties openen" title="Acties" onclick="openActions()">☰</button><div id="updateNotice" style="display:none;margin-top:9px;background:#fff0b8;color:#173b60;padding:9px 11px;border-radius:10px;font-size:13px;font-weight:750"><span id="updateText">Nieuwe versie beschikbaar.</span> <button id="updateButton" onclick="applyAppUpdate()" style="margin-left:7px;border:0;border-radius:8px;padding:7px 10px;background:#173b60;color:white;font-weight:800">Bijwerken</button></div></header>
 <main id="app"></main>
 <nav class="bottom">
 <button class="nav on" data-tab="spel"><b>🎲</b>Spel</button>
@@ -188,7 +223,7 @@ const cats=[
 ];
 const upperIds=['ones','twos','threes','fours','fives','sixes'];
 const lowerIds=['three','four','full','small','large','chance'];
-const defaultState=()=>({players:[mk('Gerrie'),mk('Sabrina')],active:0,started:false,history:[],game:0,gameSaved:false,tournaments:[],activeTournamentId:null,currentTournamentId:null});
+const defaultState=()=>({players:[mk('Gerrie'),mk('Sabrina')],active:0,started:false,history:[],game:0,gameSaved:false,tournaments:[],activeTournamentId:null,currentTournamentId:null,avatars:{}});
 function mk(name){return {name,scores:{},yb:0};}
 function migrate(raw){
  let s=raw&&typeof raw==='object'?raw:defaultState();
@@ -196,6 +231,7 @@ function migrate(raw){
  s.players=s.players.map(p=>({name:String(p.name||'Speler'),scores:p.scores&&typeof p.scores==='object'?p.scores:{},yb:Number(p.yb)||0}));
  if(!Array.isArray(s.history))s.history=[];
  if(!Array.isArray(s.tournaments))s.tournaments=[];
+ if(!s.avatars||typeof s.avatars!=='object'||Array.isArray(s.avatars))s.avatars={};
  s.activeTournamentId=s.activeTournamentId||null;
  s.currentTournamentId=s.currentTournamentId||null;
  // Convert the first prototype's one-record-per-game history into one row per player.
@@ -275,7 +311,7 @@ function restoreAutoBackup(which){
  const item=readAutoBackup(which);
  if(!item)return say('Deze reservekopie is niet beschikbaar');
  try{
-  const restored=migrate(JSON.parse(item.data));
+  const source=JSON.parse(item.data),restored=withCurrentAvatars(migrate({...source}),source);
   clearTimeout(advanceTimer);S=restored;undoStack=[];last=null;
   save();closeModal();tab='spel';render();say('Automatische reservekopie teruggezet');
  }catch(e){say('De automatische reservekopie kan niet worden gelezen');}
@@ -290,7 +326,7 @@ function done(p){return cats.every(c=>Object.prototype.hasOwnProperty.call(p.sco
 function allDone(){return S.players.length>0&&S.players.every(done);}
 function next(){for(let k=1;k<=S.players.length;k++){let i=(S.active+k)%S.players.length;if(!done(S.players[i]))return i;}return S.active;}
 function modal(x){ov.classList.remove('result-overlay');dlg.classList.remove('result-dialog');dlg.innerHTML=x;ov.classList.add('show');}
-function modalResult(x){dlg.innerHTML=x;ov.classList.add('result-overlay','show');dlg.classList.add('result-dialog');}
+function modalResult(x){dlg.innerHTML=x;ov.classList.add('result-overlay','show');dlg.classList.add('result-dialog');dlg.scrollTop=0;}
 function closeModal(){ov.classList.remove('show','result-overlay');dlg.classList.remove('result-dialog');dlg.innerHTML='';}
 function closeScorePicker(){
  // Sluit de scorekiezer altijd expliciet; niet afhankelijk van de inhoud van de popup.
@@ -337,8 +373,8 @@ function optionsFor(c){if(c[2]==='upper')return Array.from({length:6},(_,i)=>i*c
 function openActions(){tab='acties';render();}
 function render(){
  applyTheme();
- document.querySelectorAll('.nav').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
- app.innerHTML=tab==='spel'?gameUI():tab==='klassement'?standUI():tab==='historie'?historyUI():tab==='toernooi'?tournamentUI():actionsUI();
+ document.querySelectorAll('.nav').forEach(b=>b.classList.toggle('on',b.dataset.tab===(tab==='profiel'?'klassement':tab)));
+ app.innerHTML=tab==='spel'?gameUI():tab==='klassement'?standUI():tab==='historie'?historyUI():tab==='toernooi'?tournamentUI():tab==='profiel'?profileUI():actionsUI();
  showUpdateNotice();
 }
 function gameUI(){
@@ -360,7 +396,98 @@ function gameUI(){
  ${S.gameSaved?`<div class="panel" style="margin-top:13px"><h2>🏆 Partij afgerond</h2>${winnerText(S.players)}<button class="primary" style="width:100%;margin-top:10px" onclick="newGame()">＋ Nieuwe partij</button></div>`:
  `<div class="tools"><button class="tool" onclick="undo()"><b>↶</b>Herstel</button><button class="tool" onclick="editScores()"><b>✎</b>Wijzig score</button><button class="tool" onclick="extra()"> <b>🎲</b>Extra Yahtzee</button><button class="tool" onclick="toggleKeepScreenOn()"><b>☀️</b>Scherm vasthouden</button></div><button class="danger cancel-game" onclick="cancelAndRestart()">✕ Partij annuleren en opnieuw beginnen</button>`}`;
 }
-function winnerText(players){const max=Math.max(...players.map(total));const winners=players.filter(p=>total(p)===max);return `<p>${winners.length>1?'Gelijkspel tussen':'Winnaar:'} <b>${winners.map(p=>esc(p.name)).join(' & ')}</b> met ${max} punten.</p>${players.map(p=>`<div class="row"><span>${esc(p.name)}</span><b>${total(p)} punten</b></div>`).join('')}`;}
+function winnerText(players){const max=Math.max(...players.map(total));const winners=players.filter(p=>total(p)===max);return `<p>${winners.length>1?'Gelijkspel tussen':'Winnaar:'} <b>${winners.map(p=>esc(p.name)).join(' & ')}</b> met ${max} punten.</p>${players.map(p=>`<div class="row" style="align-items:center">${nameWithAvatar(p.name)}<b>${total(p)} punten</b></div>`).join('')}`;}
+// ---- Spelersprofielen en avatars (v1.8.7) ----
+// Avatars staan in S.avatars, per speler op genormaliseerde naam: 'l:<kleur>' of 'c:<personage>'.
+const letterColors=[['Goud','#8a6729'],['Blauw','#28627a'],['Framboos','#8a3b62'],['Groen','#3c6e47'],['Paars','#5b4a9c'],['Rood','#a3432f'],['Turquoise','#17706f'],['Grijs','#4a5a70']];
+const eyes=(y=42,dx=9)=>`<circle cx="${50-dx}" cy="${y}" r="3.4" fill="#1b2433"/><circle cx="${50+dx}" cy="${y}" r="3.4" fill="#1b2433"/><circle cx="${51-dx}" cy="${y-1.2}" r="1.1" fill="#fff"/><circle cx="${51+dx}" cy="${y-1.2}" r="1.1" fill="#fff"/>`;
+const smile=(y=52)=>`<path d="M43 ${y}q7 7 14 0" fill="none" stroke="#1b2433" stroke-width="2.4" stroke-linecap="round"/>`;
+const skin='<circle cx="50" cy="42" r="22" fill="#f3c9a0"/><circle cx="36" cy="49" r="3.5" fill="#e99b83"/><circle cx="64" cy="49" r="3.5" fill="#e99b83"/>';
+// [id, naam, achtergrond, trui, tekening van het hoofd]
+const cartoons=[
+ ['lion','Leeuw','#f6dfa6','#a3432f',`<circle cx="50" cy="41" r="31" fill="#b8651b"/><circle cx="31" cy="21" r="7" fill="#e9a63a"/><circle cx="69" cy="21" r="7" fill="#e9a63a"/><circle cx="50" cy="42" r="22" fill="#f4bd55"/>${eyes(39)}<path d="M45 46h10l-5 5z" fill="#5a2d14"/>${smile(53)}`],
+ ['fox','Vos','#cfe6df','#17706f',`<path d="M25 9l22 15-19 17zM75 9L53 24l19 17z" fill="#d9641f"/><path d="M29 16l11 9-9 8zM71 16l-11 9 9 8z" fill="#4a2413"/><path d="M50 18c18 0 26 11 25 23L50 66 25 41c-1-12 7-23 25-23z" fill="#e87a2c"/><path d="M25 41c10-2 19 3 25 13 6-10 15-15 25-13L50 66z" fill="#fff4e4"/>${eyes(39,11)}<ellipse cx="50" cy="60" rx="5" ry="4" fill="#1b2433"/>`],
+ ['panda','Panda','#c9dcb6','#3c6e47',`<circle cx="30" cy="22" r="10" fill="#222b39"/><circle cx="70" cy="22" r="10" fill="#222b39"/><circle cx="50" cy="42" r="26" fill="#fff"/><ellipse cx="39" cy="41" rx="7" ry="9" fill="#222b39" transform="rotate(20 39 41)"/><ellipse cx="61" cy="41" rx="7" ry="9" fill="#222b39" transform="rotate(-20 61 41)"/><circle cx="40" cy="40" r="2.8" fill="#fff"/><circle cx="60" cy="40" r="2.8" fill="#fff"/><ellipse cx="50" cy="51" rx="4" ry="3" fill="#222b39"/>${smile(56)}`],
+ ['frog','Kikker','#f7d7dc','#5b4a9c',`<circle cx="36" cy="24" r="11" fill="#4f9d4a"/><circle cx="64" cy="24" r="11" fill="#4f9d4a"/><ellipse cx="50" cy="44" rx="28" ry="22" fill="#64b85c"/><circle cx="36" cy="23" r="7" fill="#fff"/><circle cx="64" cy="23" r="7" fill="#fff"/><circle cx="37" cy="24" r="3.6" fill="#1b2433"/><circle cx="63" cy="24" r="3.6" fill="#1b2433"/><path d="M33 47q17 15 34 0" fill="none" stroke="#24552a" stroke-width="3" stroke-linecap="round"/><circle cx="31" cy="43" r="4" fill="#f2a0a0"/><circle cx="69" cy="43" r="4" fill="#f2a0a0"/>`],
+ ['cat','Kat','#d9d3f0','#8a3b62',`<path d="M26 10l20 13-18 16zM74 10L54 23l18 16z" fill="#74839a"/><path d="M31 18l9 6-8 7zM69 18l-9 6 8 7z" fill="#f0a9b1"/><ellipse cx="50" cy="42" rx="26" ry="23" fill="#8b9ab0"/><path d="M50 19v9M42 21l2 7M58 21l-2 7" stroke="#5b697e" stroke-width="3" stroke-linecap="round"/>${eyes(40,11)}<path d="M46 47h8l-4 4z" fill="#e88793"/>${smile(52)}<path d="M31 48l-13-3M31 52l-13 2M69 48l13-3M69 52l13 2" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/>`],
+ ['owl','Uil','#c5d8ec','#28627a',`<path d="M27 14l14 9H28zM73 14l-14 9h13z" fill="#6d4526"/><ellipse cx="50" cy="42" rx="26" ry="25" fill="#8d5b33"/><circle cx="39" cy="38" r="12" fill="#fbeed2"/><circle cx="61" cy="38" r="12" fill="#fbeed2"/><circle cx="40" cy="38" r="5.5" fill="#1b2433"/><circle cx="60" cy="38" r="5.5" fill="#1b2433"/><circle cx="42" cy="36" r="1.8" fill="#fff"/><circle cx="62" cy="36" r="1.8" fill="#fff"/><path d="M45 47h10l-5 9z" fill="#efa62f"/>`],
+ ['rabbit','Konijn','#bfe3ea','#a3432f',`<ellipse cx="39" cy="18" rx="7" ry="17" fill="#f1eee9"/><ellipse cx="61" cy="18" rx="7" ry="17" fill="#f1eee9"/><ellipse cx="39" cy="19" rx="3" ry="12" fill="#f0a9b1"/><ellipse cx="61" cy="19" rx="3" ry="12" fill="#f0a9b1"/><circle cx="50" cy="45" r="22" fill="#fff"/>${eyes(42)}<ellipse cx="50" cy="49" rx="3.4" ry="2.6" fill="#e88793"/><rect x="46" y="54" width="8" height="8" rx="2" fill="#fff" stroke="#8b96a5" stroke-width="1.3"/><path d="M50 54v8" stroke="#8b96a5" stroke-width="1.3"/><path d="M43 53q7 3 14 0" fill="none" stroke="#1b2433" stroke-width="2" stroke-linecap="round"/>`],
+ ['robot','Robot','#f3d9a4','#4a5a70',`<path d="M50 20V9" stroke="#5d6f88" stroke-width="3"/><circle cx="50" cy="8" r="4.5" fill="#d9502f"/><rect x="20" y="34" width="8" height="15" rx="3" fill="#5d6f88"/><rect x="72" y="34" width="8" height="15" rx="3" fill="#5d6f88"/><rect x="26" y="19" width="48" height="44" rx="10" fill="#a9bbd0"/><rect x="32" y="27" width="36" height="17" rx="7" fill="#1c2d47"/><circle cx="42" cy="35.5" r="4" fill="#67e0d3"/><circle cx="58" cy="35.5" r="4" fill="#67e0d3"/><path d="M39 53h22M44 50v6M50 50v6M56 50v6" stroke="#1c2d47" stroke-width="2.4" stroke-linecap="round"/>`],
+ ['pirate','Piraat','#bcdcec','#222b39',`${skin}<path d="M27 38Q28 14 50 14t23 24z" fill="#b8322c"/><path d="M27 38h46v-5H28z" fill="#8c211d"/><circle cx="38" cy="25" r="2.5" fill="#fff"/><circle cx="51" cy="22" r="2.5" fill="#fff"/><circle cx="63" cy="27" r="2.5" fill="#fff"/><path d="M71 35l12 4-10 5z" fill="#b8322c"/><path d="M30 38l12 6" stroke="#1b2433" stroke-width="2.4"/><circle cx="41" cy="44" r="6" fill="#1b2433"/><circle cx="59" cy="44" r="3.4" fill="#1b2433"/>${smile(54)}`],
+ ['queen','Koningin','#ecc9dc','#8a3b62',`<path d="M26 66Q18 20 50 20t24 46z" fill="#5d3420"/>${skin}<path d="M28 38Q32 24 50 24t22 14Q58 36 50 29 42 36 28 38z" fill="#5d3420"/><path d="M31 25l-3-17 12 8 10-12 10 12 12-8-3 17z" fill="#eebc48" stroke="#a87a1f" stroke-width="1.5"/><circle cx="50" cy="18" r="3" fill="#c2354b"/>${eyes(43)}${smile(52)}`],
+ ['wizard','Tovenaar','#cfc8ef','#3b3185',`${skin}<path d="M30 46q3 26 20 27 17-1 20-27-7 9-20 7-13 2-20-7z" fill="#eef1f6"/><path d="M45 56q5 4 10 0" fill="none" stroke="#1b2433" stroke-width="2.2" stroke-linecap="round"/>${eyes(42)}<path d="M54 1L29 32h42z" fill="#4a3da3"/><ellipse cx="50" cy="32" rx="30" ry="5" fill="#362b80"/><path d="M52 12l2 4 4 .5-3 3 1 4-4-2-4 2 1-4-3-3 4-.5z" fill="#f2cf5d"/>`],
+ ['astronaut','Astronaut','#1f3558','#b45a1e',`<circle cx="17" cy="20" r="1.8" fill="#fff"/><circle cx="84" cy="15" r="2" fill="#fff"/><circle cx="87" cy="46" r="1.6" fill="#fff"/><circle cx="50" cy="40" r="31" fill="#eef2f7"/><circle cx="50" cy="41" r="25" fill="#7fb6d6"/><circle cx="50" cy="43" r="20" fill="#f3c9a0"/><path d="M30 41q2-19 20-19t20 19q-12-1-20-9-8 8-20 9z" fill="#79451f"/>${eyes(44,8)}${smile(52)}<path d="M31 30q4-9 13-11" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>`]
+];
+function playerKey(name){return String(name).normalize('NFC').trim().toLowerCase();}
+function validAvatar(v){
+ if(typeof v!=='string')return false;
+ if(v.startsWith('l:'))return /^l:\d$/.test(v)&&!!letterColors[Number(v.slice(2))];
+ return v.startsWith('c:')&&cartoons.some(c=>c[0]===v.slice(2));
+}
+function chosenAvatar(name){
+ const key=playerKey(name),all=S.avatars;
+ return all&&Object.prototype.hasOwnProperty.call(all,key)&&validAvatar(all[key])?all[key]:null;
+}
+function avatarOf(name){
+ const chosen=chosenAvatar(name);if(chosen)return chosen;
+ let hash=0;for(const ch of playerKey(name))hash=(hash*31+ch.codePointAt(0))>>>0;
+ return 'l:'+hash%letterColors.length;
+}
+function avatarHTML(name,size='',choice=avatarOf(name)){
+ const letter=esc((Array.from(String(name).trim())[0]||'?').toUpperCase());
+ const text=(y,s)=>`<text x="50" y="${y}" text-anchor="middle" font-size="${s}" font-weight="900" fill="#fff" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif">${letter}</text>`;
+ const c=choice.startsWith('c:')?cartoons.find(x=>x[0]===choice.slice(2)):null;
+ const art=c?`<rect width="100" height="100" fill="${c[2]}"/><path d="M8 100Q10 67 50 67t42 33z" fill="${c[3]}"/>${c[4]}${text(96,29)}`
+  :`<rect width="100" height="100" fill="${letterColors[Number(choice.slice(2))][1]}"/>${text(71,60)}`;
+ return `<span class="avatar ${size}" aria-hidden="true"><svg viewBox="0 0 100 100">${art}</svg></span>`;
+}
+function nameWithAvatar(name){return `<span class="with-avatar">${avatarHTML(name)}<span>${esc(name)}</span></span>`;}
+function keepAvatarsOnRename(before,after){
+ // Een nieuwe naam neemt de avatar mee, behalve als die naam al bij een andere speler hoort.
+ const old=before.map(chosenAvatar),known=new Set([...before,...S.history.map(h=>h.player)].map(playerKey));
+ after.forEach((name,i)=>{if(old[i]&&!known.has(playerKey(name))&&!chosenAvatar(name))S.avatars[playerKey(name)]=old[i];});
+}
+function withCurrentAvatars(restored,source){
+ // Reservekopieën van vóór v1.8.7 kennen geen avatars; behoud dan de huidige keuzes.
+ if(!source||!source.avatars)restored.avatars=S.avatars;
+ return restored;
+}
+let profileName='',profileReturnY=0;
+function openProfile(name){profileReturnY=window.scrollY;profileName=name;tab='profiel';render();window.scrollTo(0,0);}
+function closeProfile(){tab='klassement';render();window.scrollTo(0,profileReturnY);}
+function profileDate(value){const d=new Date(value);return value&&!isNaN(d)?d.toLocaleDateString('nl-NL',{day:'numeric',month:'long',year:'numeric'}):'Datum onbekend';}
+function profileGames(name){return S.history.filter(h=>String(h.player||'')===name).sort((a,b)=>String(a.date||'').localeCompare(String(b.date||'')));}
+function trendText(h){return `${profileDate(h.date)}: ${Number(h.total)||0} punten, ${String(h.outcome||'uitkomst onbekend').toLowerCase()}`;}
+function showTrend(button){
+ document.querySelectorAll('.trend-item').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
+ document.getElementById('trendDetail').textContent=button.dataset.detail;
+}
+function profileUI(){
+ const name=profileName,games=profileGames(name),recent=games.slice(-10);
+ const r=rankRows().find(x=>x.player===name)||{played:0,won:0,tie:0,highest:0,average:0};
+ const lastWin=games.filter(h=>h.outcome==='Gewonnen').pop();
+ const max=Math.max(1,...recent.map(h=>Number(h.total)||0));
+ const tile=(value,label)=>`<div class="stat-tile"><div class="stat-value">${value}</div><div class="stat-label">${label}</div></div>`;
+ const bars=recent.map((h,i)=>{
+  const points=Number(h.total)||0,kind={Gewonnen:'gewonnen',Gelijk:'gelijk'}[h.outcome]||'',key={Gewonnen:'W',Gelijk:'G',Verloren:'V'}[h.outcome]||'–',text=esc(trendText(h));
+  return `<button type="button" class="trend-item" aria-pressed="${i===recent.length-1}" aria-label="${text}" title="${text}" data-detail="${text}" onclick="showTrend(this)"><span class="trend-plot"><span class="trend-value">${points}</span><span class="trend-bar ${kind}" style="height:${Math.max(0,points)/max*138}px"></span></span><span class="trend-key" style="display:block">${key}</span></button>`;
+ }).join('');
+ return `<button type="button" class="secondary profile-back" onclick="closeProfile()">‹ Klassement</button>
+ <div class="panel profile-head">${avatarHTML(name,'xl')}<h2 class="profile-name">${esc(name)}</h2><button type="button" class="primary" style="padding:14px 22px" onclick="chooseAvatar()">Avatar wijzigen</button></div>
+ <div class="stat-grid">${tile(r.played,'Gespeelde spellen')}${tile(r.won,'Gewonnen spellen')}${tile(r.played?Math.round(r.won/r.played*100)+'%':'—','Winpercentage')}${tile(r.played?r.highest:'—','Hoogste score')}${tile(r.played?r.average.toFixed(1).replace('.',','):'—','Gemiddelde score')}${tile(r.tie,'Gelijkspelen')}</div>
+ <div class="panel"><div class="stat-label">Laatste overwinning</div><div class="profile-win">${lastWin?profileDate(lastWin.date):'Nog geen overwinning'}</div></div>
+ <div class="panel"><b>Scoreverloop laatste 10 spellen</b>${recent.length?`<div class="trend">${bars}</div><div class="trend-detail" id="trendDetail" aria-live="polite">${esc(trendText(recent[recent.length-1]))}</div><div class="trend-legend"><span><i style="background:#b58a3d"></i>W = gewonnen</span><span><i style="background:#2f7f98"></i>G = gelijk</span><span><i style="background:#718198"></i>V = verloren</span></div><p class="note">Links het oudste spel, rechts het nieuwste. Tik op een balk voor de datum.</p>`:'<p class="note">Nog geen afgeronde partijen.</p>'}</div>`;
+}
+function chooseAvatar(){
+ const current=avatarOf(profileName);
+ const option=(id,label)=>`<button type="button" class="avatar-option" aria-pressed="${id===current}" onclick="setAvatar('${id}')">${avatarHTML(profileName,'',id)}${label}</button>`;
+ modal(`<h2>Kies een avatar</h2><p>Voor ${esc(profileName)}. De beginletter staat er altijd op.</p><div class="avatar-group">Personages</div><div class="avatar-grid">${cartoons.map(c=>option('c:'+c[0],c[1])).join('')}</div><div class="avatar-group">Grote beginletter</div><div class="avatar-grid">${letterColors.map((c,i)=>option('l:'+i,c[0])).join('')}</div><div class="actions"><button type="button" class="secondary" onclick="closeModal()">Annuleren</button></div>`);
+ dlg.scrollTop=0;
+}
+function setAvatar(id){
+ if(!validAvatar(id))return;
+ S.avatars[playerKey(profileName)]=id;save();closeModal();render();say('Avatar opgeslagen');
+}
 function rankRows(){
  const map=new Map();
  for(const h of S.history){
@@ -420,8 +547,8 @@ function statsPanel(rows){
 }
 function standUI(){
  const rows=rankRows(),games=savedGameRows();
- const podium=rows.slice(0,3).map((r,i)=>'<div class="podium-card '+(i===0?'first':'')+'"><div class="podium-rank">'+(['🥇','🥈','🥉'][i])+'</div><div class="podium-name">'+esc(r.player)+'</div><div class="podium-points">'+r.points+'</div><small>'+r.won+' gewonnen</small></div>').join('');
- return `<h2>🏆 Klassement</h2><p class="note">Premium ranglijst met podium, persoonlijke records en volledige resultaten.</p>${rows.length?'<div class="podium">'+podium+'</div>':''}${statsPanel(rows)}${rows.length?`<div class="table-wrap"><table><thead><tr><th>Speler</th><th>Gespeeld</th><th>Gewonnen</th><th>Verloren</th><th>Gelijk</th><th>Totaal punten</th><th>Gemiddelde</th><th>Hoogste score</th></tr></thead><tbody>${rows.map((r,i)=>`<tr><td><b>${i+1}. ${esc(r.player)}</b></td><td>${r.played}</td><td>${r.won}</td><td>${r.lost}</td><td>${r.tie}</td><td>${r.points}</td><td>${r.average.toFixed(1).replace('.',',')}</td><td>${r.highest}</td></tr>`).join('')}</tbody></table></div>`:'<div class="panel">Er zijn nog geen afgeronde partijen. Het klassement wordt automatisch opgebouwd na de eerste partij.</div>'}
+ const podium=rows.slice(0,3).map((r,i)=>'<button type="button" class="podium-card profile-card '+(i===0?'first':'')+'" data-player="'+esc(r.player)+'" onclick="openProfile(this.dataset.player)"><div class="podium-rank">'+(['🥇','🥈','🥉'][i])+'</div>'+avatarHTML(r.player,'m')+'<div class="podium-name">'+esc(r.player)+'</div><div class="podium-points">'+r.points+'</div><small>'+r.won+' gewonnen</small></button>').join('');
+ return `<h2>🏆 Klassement</h2><p class="note">Premium ranglijst met podium, persoonlijke records en volledige resultaten. Tik op een speler om het profiel te openen.</p>${rows.length?'<div class="podium">'+podium+'</div>':''}${statsPanel(rows)}${rows.length?`<div class="table-wrap"><table><thead><tr><th>Speler</th><th>Gespeeld</th><th>Gewonnen</th><th>Verloren</th><th>Gelijk</th><th>Totaal punten</th><th>Gemiddelde</th><th>Hoogste score</th></tr></thead><tbody>${rows.map((r,i)=>`<tr><td><button type="button" class="player-link with-avatar" data-player="${esc(r.player)}" onclick="openProfile(this.dataset.player)">${avatarHTML(r.player)}<b>${i+1}. ${esc(r.player)}</b></button></td><td>${r.played}</td><td>${r.won}</td><td>${r.lost}</td><td>${r.tie}</td><td>${r.points}</td><td>${r.average.toFixed(1).replace('.',',')}</td><td>${r.highest}</td></tr>`).join('')}</tbody></table></div>`:'<div class="panel">Er zijn nog geen afgeronde partijen. Het klassement wordt automatisch opgebouwd na de eerste partij.</div>'}
 `;
 }
 function createTournament(){
@@ -540,7 +667,7 @@ function tournamentUI(){
  const cards=S.tournaments.slice().reverse().map(t=>{
   const rows=tournamentRows(t),games=new Set(S.history.filter(h=>h.tournamentId===t.id).map(h=>h.gameId)).size;
   const isActive=t.id===S.activeTournamentId&&t.status==='active';
-  const body=rows.map((r,i)=>`<tr><td>${i+1}</td><td><b>${esc(r.player)}</b></td><td>${r.won}</td><td>${r.lost}</td><td>${r.tie}</td><td>${r.played}</td><td>${r.points}</td><td>${r.average.toFixed(1).replace('.',',')}</td><td>${r.highest}</td></tr>`).join('');
+  const body=rows.map((r,i)=>`<tr><td>${i+1}</td><td><b>${nameWithAvatar(r.player)}</b></td><td>${r.won}</td><td>${r.lost}</td><td>${r.tie}</td><td>${r.played}</td><td>${r.points}</td><td>${r.average.toFixed(1).replace('.',',')}</td><td>${r.highest}</td></tr>`).join('');
   return `<div class="panel" style="margin:12px 0"><div class="row" style="justify-content:space-between;align-items:center"><b>${esc(t.name)}</b><span class="badge">${isActive?'Actief':'Beëindigd'}</span></div><p class="note">${t.participants.map(esc).join(' · ')}<br>${games} potjes · gestart ${new Date(t.createdAt).toLocaleDateString('nl-NL')}</p><div class="table-wrap"><table><thead><tr><th>#</th><th>Speler</th><th>Gew.</th><th>Verl.</th><th>Gelijk</th><th>Potjes</th><th>Punten</th><th>Gem.</th><th>Hoogste</th></tr></thead><tbody>${body}</tbody></table></div>${isActive?`<div class="actions"><button class="danger" onclick="finishTournament('${esc(t.id)}')">Toernooi beëindigen</button><button class="secondary" onclick="deleteTournamentPrompt('${esc(t.id)}')">Verwijderen</button></div>`:`<div class="actions"><button class="primary" onclick="shareTournamentWhatsApp('${esc(t.id)}')">Deel afbeelding</button><button class="secondary" onclick="reopenTournament('${esc(t.id)}')">Opnieuw openen</button><button class="danger" onclick="deleteTournamentPrompt('${esc(t.id)}')">Verwijderen</button></div>`}</div>`;
  }).join('');
  return `<h2>🏆 Toernooi</h2>${active?`<div class="panel"><b>Actief toernooi: ${esc(active.name)}</b><p class="note">Iedere nieuwe partij wordt automatisch aan dit toernooi gekoppeld.</p></div>`:'<p class="note">Er is geen actief toernooi.</p>'}<button class="primary" style="width:100%" onclick="tournamentCreate()">＋ Nieuw toernooi</button>${cards||'<div class="panel">Nog geen toernooien. Maak je eerste toernooi aan.</div>'}`;
@@ -565,7 +692,7 @@ function deleteTournament(id,deleteGames){
 function historyUI(){
  const rows=S.history.slice().reverse(),games=savedGameRows();
  const gameCards=games.length?`<div class="swipe-list">${games.map(g=>`<div class="swipe-shell" onpointerdown="swipeStart(event,this)" onpointermove="swipeMove(event,this)" onpointerup="swipeEnd(event,this)" onpointercancel="swipeEnd(event,this)"><button class="swipe-delete" type="button" onclick="confirmDeleteGame('${esc(g.id)}')">Wissen</button><div class="swipe-content"><div class="swipe-meta"><b>Partij ${esc(g.id)}</b><br><small>${new Date(g.date).toLocaleString('nl-NL')} · ${g.players.map(esc).join(' & ')}</small></div><span class="swipe-hint">← Veeg om te wissen</span></div></div>`).join('')}</div>`:'<div class="panel">Nog geen opgeslagen partijen.</div>';
- return `<h2>📚 Historie</h2><p class="note">Veeg een opgeslagen partij naar links om deze te verwijderen. De resultaten verdwijnen dan ook uit het klassement.</p>${gameCards}<h3 style="margin:18px 0 8px;color:var(--navy)">Resultaten per speler</h3>${rows.length?`<div class="table-wrap"><table><thead><tr><th>Partij-ID</th><th>Datum/tijd</th><th>Speler</th><th>Eindtotaal</th><th>Uitkomst</th><th>Bovenbonus</th><th>Yahtzee-bonus</th></tr></thead><tbody>${rows.map(h=>`<tr><td>${esc(h.gameId)}</td><td>${new Date(h.date).toLocaleString('nl-NL')}</td><td><b>${esc(h.player)}</b></td><td>${Number(h.total)||0}</td><td>${esc(h.outcome||'—')}</td><td>${h.upperBonus===null||h.upperBonus===undefined?'—':h.upperBonus}</td><td>${h.yahtzeeBonus===null||h.yahtzeeBonus===undefined?'—':h.yahtzeeBonus}</td></tr>`).join('')}</tbody></table></div>`:'<div class="panel">Nog geen resultaten.</div>'}`;
+ return `<h2>📚 Historie</h2><p class="note">Veeg een opgeslagen partij naar links om deze te verwijderen. De resultaten verdwijnen dan ook uit het klassement.</p>${gameCards}<h3 style="margin:18px 0 8px;color:var(--navy)">Resultaten per speler</h3>${rows.length?`<div class="table-wrap"><table><thead><tr><th>Partij-ID</th><th>Datum/tijd</th><th>Speler</th><th>Eindtotaal</th><th>Uitkomst</th><th>Bovenbonus</th><th>Yahtzee-bonus</th></tr></thead><tbody>${rows.map(h=>`<tr><td>${esc(h.gameId)}</td><td>${new Date(h.date).toLocaleString('nl-NL')}</td><td><b>${nameWithAvatar(h.player)}</b></td><td>${Number(h.total)||0}</td><td>${esc(h.outcome||'—')}</td><td>${h.upperBonus===null||h.upperBonus===undefined?'—':h.upperBonus}</td><td>${h.yahtzeeBonus===null||h.yahtzeeBonus===undefined?'—':h.yahtzeeBonus}</td></tr>`).join('')}</tbody></table></div>`:'<div class="panel">Nog geen resultaten.</div>'}`;
 }
 function openSettings(){
  modal('<h2>⚙️ Instellingen</h2><div class="field"><label>Uiterlijk</label><select id="themeChoice" onchange="setTheme(this.value)"><option value="dark" '+(themeMode==='dark'?'selected':'')+'>Premium donker</option><option value="light" '+(themeMode==='light'?'selected':'')+'>Licht</option></select></div><div class="field"><label><input type="checkbox" '+(diceAnimation?'checked':'')+' onchange="setDiceAnimation(this.checked)" style="width:auto;margin-right:8px">Subtiele dobbelsteenanimatie bij score-invoer</label><p class="note">Je blijft gewoon met je eigen dobbelstenen gooien. De animatie is alleen een klein visueel accent bij het vastleggen van een score en staat standaard uit.</p></div><div class="actions"><button class="primary" onclick="closeModal()">Gereed</button></div>');
@@ -614,7 +741,7 @@ function showWinnerScreen(isTie){
  const max=Math.max(...S.players.map(total));
  const winners=S.players.filter(p=>total(p)===max);
  const ordered=S.players.slice().sort((a,b)=>total(b)-total(a));
- const podium=ordered.map((p,i)=>{const tied=total(p)===max;const rank=isTie&&tied?'🥇':(['🥇','🥈','🥉'][i]||'🎲');return '<div class="podium-card '+(isTie&&tied?'first tie-winner':i===0?'first':'')+'"><div class="podium-rank">'+rank+'</div><div class="podium-name">'+esc(p.name)+'</div><div class="podium-points">'+total(p)+'</div><small>'+(isTie&&tied?'gedeelde winnaar':'punten')+'</small></div>';}).join('');
+ const podium=ordered.map((p,i)=>{const tied=total(p)===max;const rank=isTie&&tied?'🥇':(['🥇','🥈','🥉'][i]||'🎲');return '<div class="podium-card '+(isTie&&tied?'first tie-winner':i===0?'first':'')+'"><div class="podium-rank">'+rank+'</div>'+avatarHTML(p.name,'m')+'<div class="podium-name">'+esc(p.name)+'</div><div class="podium-points">'+total(p)+'</div><small>'+(isTie&&tied?'gedeelde winnaar':'punten')+'</small></div>';}).join('');
  modalResult('<div class="winner-modal"><div class="winner-cup">🏆</div><div class="premium-kicker">Partij afgerond · Yahtzee!</div><div class="winner-title">'+(isTie?'Gelijkspel!':'Gewonnen!')+'</div><p class="winner-subtitle">'+(isTie?'Wat een spannende strijd tussen ':'De winnaar is ')+winners.map(p=>'<b>'+esc(p.name)+'</b>').join(' & ')+' met <b>'+max+' punten</b>.</p><div class="podium">'+podium+'</div><div class="actions"><button class="secondary" onclick="showFinalScorecard()">Scorekaart bekijken</button><button class="primary" onclick="closeModal();newGame()">Nieuwe partij</button></div></div>');
 }
 
@@ -623,13 +750,13 @@ function showFinalScorecard(){
  const bonus='<tr><th>Bovenbonus</th>'+S.players.map(p=>'<th>'+upperBonus(p)+'</th>').join('')+'</tr>';
  const yahtzee='<tr><th>Extra Yahtzee</th>'+S.players.map(p=>'<th>'+(Number(p.yb)||0)*100+'</th>').join('')+'</tr>';
  const totals='<tr class="final"><th>Eindtotaal</th>'+S.players.map(p=>'<th>'+total(p)+'</th>').join('')+'</tr>';
- modalResult('<div class="result-scorecard"><h2>📋 Eindscorekaart</h2><p>Alle scores van deze afgeronde partij.</p><div class="table-wrap"><table style="min-width:0;width:100%"><thead><tr><th>Categorie</th>'+S.players.map(p=>'<th>'+esc(p.name)+'</th>').join('')+'</tr></thead><tbody>'+rows+bonus+yahtzee+totals+'</tbody></table></div><div class="actions"><button class="secondary" onclick="showWinnerScreen('+ (S.players.filter(p=>total(p)===Math.max(...S.players.map(total))).length>1?'true':'false') +')">Terug naar uitslag</button><button class="primary" onclick="closeModal()">Sluiten</button></div><button class="primary" style="width:100%;margin-top:10px" onclick="closeModal();newGame()">Nieuwe partij</button></div>');
+ modalResult('<div class="result-scorecard"><h2>📋 Eindscorekaart</h2><p>Alle scores van deze afgeronde partij.</p><div class="table-wrap"><table style="min-width:0;width:100%"><thead><tr><th>Categorie</th>'+S.players.map(p=>'<th>'+avatarHTML(p.name)+'<br>'+esc(p.name)+'</th>').join('')+'</tr></thead><tbody>'+rows+bonus+yahtzee+totals+'</tbody></table></div><div class="actions"><button class="secondary" onclick="showWinnerScreen('+ (S.players.filter(p=>total(p)===Math.max(...S.players.map(total))).length>1?'true':'false') +')">Terug naar uitslag</button><button class="primary" onclick="closeModal()">Sluiten</button></div><button class="primary" style="width:100%;margin-top:10px" onclick="closeModal();newGame()">Nieuwe partij</button></div>');
 }
 
 function undo(){
  clearTimeout(advanceTimer);
  if(!undoStack.length){say('Geen actie om te herstellen');return;}
- S=JSON.parse(undoStack.pop());last=null;save();render();say('Laatste actie hersteld');
+ const avatars=S.avatars;S=JSON.parse(undoStack.pop());S.avatars=avatars;last=null;save();render();say('Laatste actie hersteld');
 }
 function editScores(){
  const p=S.players[S.active],a=cats.filter(c=>p.scores[c[0]]!==undefined);
@@ -732,7 +859,7 @@ function beginConfirmed(names,tournamentId=null){
 function rename(){
  modal(`<h2>Spelers aanpassen</h2>${S.players.map((p,i)=>`<div class="field"><label>Speler ${i+1}</label><input id="rn${i}" value="${esc(p.name)}"></div>`).join('')}<div class="actions"><button class="secondary" onclick="closeModal()">Annuleren</button><button class="primary" onclick="renameOK()">Opslaan</button></div>`);
 }
-function renameOK(){snap();S.players.forEach((p,i)=>p.name=document.getElementById('rn'+i).value.trim()||p.name);save();closeModal();render();say('Spelersnamen aangepast');}
+function renameOK(){snap();const before=S.players.map(p=>p.name);S.players.forEach((p,i)=>p.name=document.getElementById('rn'+i).value.trim()||p.name);keepAvatarsOnRename(before,S.players.map(p=>p.name));save();closeModal();render();say('Spelersnamen aangepast');}
 function clearHist(){
  modal(`<h2>Historie wissen?</h2><p>Dit verwijdert de opgeslagen historie en het klassement. De lopende partij blijft staan. Maak zo nodig eerst een reservekopie.</p><div class="actions"><button class="secondary" onclick="closeModal()">Annuleren</button><button class="danger" onclick="S.history=[];save();closeModal();render();say('Historie gewist')">Wissen</button></div>`);
 }
@@ -760,7 +887,7 @@ function chooseRestore(){
 }
 function restoreJSON(){
  const f=document.getElementById('restoreFile').files[0];if(!f)return say('Selecteer eerst een reservekopiebestand');
- const reader=new FileReader();reader.onload=()=>{try{const parsed=JSON.parse(reader.result),state=parsed.state||parsed;S=migrate(state);undoStack=[];last=null;save();closeModal();tab='spel';render();say('Reservekopie teruggezet');}catch(e){say('Dit bestand is geen geldige Yahtzee-reservekopie');}};reader.readAsText(f);
+ const reader=new FileReader();reader.onload=()=>{try{const parsed=JSON.parse(reader.result),state=parsed.state||parsed;S=withCurrentAvatars(migrate({...state}),state);undoStack=[];last=null;save();closeModal();tab='spel';render();say('Reservekopie teruggezet');}catch(e){say('Dit bestand is geen geldige Yahtzee-reservekopie');}};reader.readAsText(f);
 }
 document.querySelectorAll('.nav').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;render();});
 ov.onclick=e=>{if(e.target===ov)closeModal();};
